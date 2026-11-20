@@ -26,7 +26,7 @@ FQN = "williaumwu:::config0_yamls_repos::run_modes_test"
 
 class TestRunModeFixtures(unittest.TestCase):
     def test_scan_captures_fixture_arguments(self) -> None:
-        result = introspect_stack(RUN_PY.read_text(), {}, "run_modes_test")
+        result = introspect_stack(RUN_PY.read_text(), "run_modes_test")
         self.assertTrue(result.success, result.error_message)
         self.assertEqual([var.key for var in result.required_vars], ["output_name"])
         self.assertEqual([var.key for var in result.optional_vars], ["fail", "dependency_name"])
