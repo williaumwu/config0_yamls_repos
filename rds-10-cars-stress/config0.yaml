@@ -4,8 +4,9 @@
 # rds/config0-10-cars-stress.yml.
 #
 # rds-10-cars-stress-destroy/ is the same stack with rds_name eval-ed-rds and an
-# explicit destroy stack. The old credentials reference aws_2 is the connections
-# entry here.
+# explicit destroy stack. Like rds/config0.yaml it names no connection, so it
+# runs on the tenant's hub account. The old credentials reference aws_2 is not
+# carried.
 
 global:
   arguments:
@@ -83,5 +84,3 @@ stacks:
       - vpc_info
       - sg_info
       - subnet_info
-    connections:
-      - name: aws_2
