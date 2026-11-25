@@ -1,0 +1,87 @@
+# One aws_rds stack in us-west-1. It finds its VPC, its database security group
+# and its private subnets through three selectors on the labels car: bmw,
+# model: 320i, app_tier: networking. Rewritten in v2 from the old-format
+# rds/config0-10-cars-stress.yml.
+#
+# rds-10-cars-stress-destroy/ is the same stack with rds_name eval-ed-rds and an
+# explicit destroy stack. The old credentials reference aws_2 is the connections
+# entry here.
+
+global:
+  arguments:
+    aws_default_region: us-west-1
+
+labels:
+  general:
+    environment: dev
+    purpose: test
+  infrastructure:
+    cloud: aws
+    product: rds
+    app_tier: database
+
+selectors:
+  vpc_info:
+    match:
+      filter:
+        resource_type: vpc
+      labels:
+        car: bmw
+        model: 320i
+        environment: dev
+        app_tier: networking
+      keys:
+        provider: aws
+        region: us-west-1
+      expect:
+        must_exist: true
+
+  sg_info:
+    match:
+      filter:
+        resource_type: security_group
+      labels:
+        car: bmw
+        model: 320i
+        environment: dev
+        app_tier: networking
+      keys:
+        provider: aws
+        region: us-west-1
+        name: database
+      expect:
+        must_be_one: true
+
+  subnet_info:
+    match:
+      filter:
+        resource_type: subnet
+      labels:
+        car: bmw
+        model: 320i
+        environment: dev
+        app_tier: networking
+      keys:
+        provider: aws
+        region: us-west-1
+        name: private
+
+stacks:
+  rds:
+    stack: config0-hub:::aws_storage::aws_rds
+    labels:
+      - general
+      - infrastructure
+    arguments:
+      vpc_name: selector:::vpc_info::name
+      sg_id: selector:::sg_info::sg_id
+      subnet_ids: selector:::subnet_info::subnet_id:csv
+      rds_name: eval-config0-rds
+      allocated_storage: 14
+      db_name: app
+    selectors:
+      - vpc_info
+      - sg_info
+      - subnet_info
+    connections:
+      - name: aws_2
