@@ -3,6 +3,10 @@
 # network. network_vars and eks_info find that network and the EKS record under
 # purpose: config0. Rewritten in v2 from the old-format
 # env-sql/config0-streaming-eks-demo.yml.
+#
+# PRECONDITION: the eu-west-1 server-config install (server-config-euw1/,
+# install_name server-euw1) must already be there. kafka_eks runs its host
+# orders through that install.
 
 global:
   arguments:
@@ -55,6 +59,9 @@ stacks:
       kafka_num_of_broker: 1
       kafka_num_of_rest: 1
       kafka_num_of_ksql: 1
+      kafka_num_of_connect: 1
+      kafka_num_of_control_center: 1
+      install_name: server-euw1
       bastion_ami_filter: ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-*
       bastion_ami_owner: "099720109477"
       bastion_destroy: true
