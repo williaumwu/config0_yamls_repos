@@ -6,8 +6,8 @@
 #
 # rds-10-cars-stress/ is the same stack with rds_name eval-config0-rds and no
 # destroy block. destroy names callback_delete, which is also the default
-# destroy stack. The old credentials reference aws_2 is the connections entry
-# here.
+# destroy stack. Like rds/config0.yaml it names no connection, so it runs on the
+# tenant's hub account. The old credentials reference aws_2 is not carried.
 
 global:
   arguments:
@@ -85,8 +85,6 @@ stacks:
       - vpc_info
       - sg_info
       - subnet_info
-    connections:
-      - name: aws_2
 
 destroy:
   stack_name: config0-hub:::config0_core::callback_delete
