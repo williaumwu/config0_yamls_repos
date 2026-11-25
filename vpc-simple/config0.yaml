@@ -1,0 +1,41 @@
+# One aws_vpc_simple stack in eu-west-1: the VPC alone, no NAT instance after it.
+# Rewritten in v2 from the old-format vpc/config0-vpc-simple.yml.
+#
+# vpc/config0.yaml is the same VPC under purpose eval-config0 with the
+# aws_nat_inst_vpc stack after it. This one keeps the old file's eval-ed names
+# and its account: the old credentials reference eval-ed-iam is the
+# connections entry here.
+
+global:
+  arguments:
+    aws_default_region: eu-west-1
+
+labels:
+  general:
+    environment: dev
+    purpose: eval-ed
+  infrastructure:
+    cloud: aws
+    product: vpc
+    area: network
+
+stacks:
+  vpc:
+    stack: config0-hub:::aws_networking::aws_vpc_simple
+    labels:
+      - general
+      - infrastructure
+    arguments:
+      vpc_name: eval-ed-vpc-simple
+      eks_cluster: eval-ed-eks
+      publish_to_saas: true
+      cloud_tags_hash:
+        environment: dev
+        purpose: eval-ed
+    spec:
+      serialization:
+        to_base64:
+          arguments:
+            - cloud_tags_hash
+    connections:
+      - name: eval-ed-iam
