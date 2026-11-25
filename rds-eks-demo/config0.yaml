@@ -1,0 +1,62 @@
+# One rds_eks stack: a MySQL RDS and an EKS cluster in an existing network.
+# network_vars and eks_info find that network and the EKS record under
+# purpose: config0. Rewritten in v2 from the old-format
+# env-sql/config0-rds-eks-demo.yml.
+#
+# env-sql/config0.yaml runs rds_eks inside env_sql, which brings its own network
+# substack. This one runs rds_eks alone and reads a network that is already
+# there. Like the old file it sets no aws_default_region, so the region is the
+# stack's default.
+
+labels:
+  general:
+    environment: dev
+    purpose: config0
+
+selectors:
+  network_vars:
+    match:
+      labels:
+        environment: dev
+        purpose: config0
+
+  eks_info:
+    match:
+      filter:
+        resource_type: eks
+      labels:
+        environment: dev
+        purpose: config0
+      keys:
+        provider: aws
+        region: eu-west-1
+        aws_default_region: eu-west-1
+
+stacks:
+  rds_eks:
+    stack: config0-hub:::devops-solutions::rds_eks
+    labels:
+      - general
+    arguments:
+      env_name: rds-eks
+      vpc_id: selector:::network_vars::vpc_id
+      public_subnet_ids: selector:::network_vars::public_subnet_ids:csv
+      private_subnet_ids: selector:::network_vars::private_subnet_ids:csv
+      db_sg_id: selector:::network_vars::db_sg_id
+      db_engine: MySQL
+      db_engine_version: "5.7.44"
+      db_allocated_storage: 14
+      db_instance_class: db.t3.micro
+      eks_cluster_sg_id: selector:::network_vars::bastion_sg_id
+      eks_node_role_arn: selector:::eks_info::node_role_arn
+      cloud_tags_hash:
+        environment: dev
+        purpose: config0
+    selectors:
+      - network_vars
+      - eks_info
+    spec:
+      serialization:
+        to_base64:
+          arguments:
+            - cloud_tags_hash
