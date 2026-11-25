@@ -2,9 +2,9 @@
 # Rewritten in v2 from the old-format vpc/config0-vpc-simple.yml.
 #
 # vpc/config0.yaml is the same VPC under purpose eval-config0 with the
-# aws_nat_inst_vpc stack after it. This one keeps the old file's eval-ed names
-# and its account: the old credentials reference eval-ed-iam is the
-# connections entry here.
+# aws_nat_inst_vpc stack after it. This one keeps the old file's eval-ed names.
+# Like vpc/config0.yaml it names no connection, so it runs on the tenant's hub
+# account. The old credentials reference eval-ed-iam is not carried.
 
 global:
   arguments:
@@ -37,5 +37,3 @@ stacks:
         to_base64:
           arguments:
             - cloud_tags_hash
-    connections:
-      - name: eval-ed-iam
