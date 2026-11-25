@@ -1,0 +1,73 @@
+# One kafka_eks stack in eu-west-1: a Kafka cluster on EC2 (zookeeper, broker,
+# schema registry, rest and ksql, one each) and an EKS cluster in an existing
+# network. network_vars and eks_info find that network and the EKS record under
+# purpose: config0. Rewritten in v2 from the old-format
+# env-sql/config0-streaming-eks-demo.yml.
+
+global:
+  arguments:
+    aws_default_region: eu-west-1
+
+labels:
+  general:
+    environment: dev
+    purpose: config0
+
+selectors:
+  network_vars:
+    match:
+      labels:
+        environment: dev
+        purpose: config0
+
+  eks_info:
+    match:
+      filter:
+        resource_type: eks
+      labels:
+        environment: dev
+        purpose: config0
+      keys:
+        provider: aws
+        region: eu-west-1
+        aws_default_region: eu-west-1
+
+stacks:
+  kafka-eks:
+    stack: config0-hub:::devops-solutions::kafka_eks
+    labels:
+      - general
+    arguments:
+      env_name: streaming-eks
+      vpc_id: selector:::network_vars::vpc_id
+      vpc_name: selector:::network_vars::vpc_name
+      public_subnet_ids: selector:::network_vars::public_subnet_ids:csv
+      private_subnet_ids: selector:::network_vars::private_subnet_ids:csv
+      db_sg_id: selector:::network_vars::db_sg_id
+      eks_cluster_sg_id: selector:::network_vars::bastion_sg_id
+      eks_node_role_arn: selector:::eks_info::node_role_arn
+      kafka_ami_filter: ubuntu/images/hvm-ssd/ubuntu-bionic-18.04-amd64-server-*
+      kafka_ami_owner: "099720109477"
+      kafka_instance_type: t3.micro
+      kafka_disksize: 25
+      kafka_num_of_zookeeper: 1
+      kafka_num_of_schema_registry: 1
+      kafka_num_of_broker: 1
+      kafka_num_of_rest: 1
+      kafka_num_of_ksql: 1
+      bastion_ami_filter: ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-*
+      bastion_ami_owner: "099720109477"
+      bastion_destroy: true
+      bastion_sg_id: selector:::network_vars::bastion_sg_id
+      bastion_subnet_ids: selector:::network_vars::public_subnet_ids
+      cloud_tags_hash:
+        environment: dev
+        purpose: config0
+    selectors:
+      - network_vars
+      - eks_info
+    spec:
+      serialization:
+        to_base64:
+          arguments:
+            - cloud_tags_hash
