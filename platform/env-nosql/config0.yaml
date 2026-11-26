@@ -19,6 +19,9 @@
 # forward selectors can never cross-match a live 105. keypair_vars / install_vars stay
 # on `purpose: server-configuration`.
 #
+# PRECONDITION: the MongoDB root login comes from the input-variable set
+# `mongodb-admin` (keys DB_ADMIN_USER and DB_ADMIN_PASSWORD) that the user creates first.
+#
 # Status: never run.
 
 platform: config0-hub:::devops-solutions::platform-eval-config0
@@ -26,14 +29,16 @@ platform: config0-hub:::devops-solutions::platform-eval-config0
 stacks:
   env_3tier_nosql:
     stack_alias: env_nosql
+    inputvars:
+      - reference: mongodb-admin
     arguments:
       env_name: nosql
       mongodb_num_of_replicas: 3
       mongodb_instance_type: t3.micro
       mongodb_disksize: 25
       mongodb_volume_size: 25
-      mongodb_username: admin123
-      mongodb_password: admin123
+      mongodb_username_key: DB_ADMIN_USER
+      mongodb_password_key: DB_ADMIN_PASSWORD
       # pinned: mongod 8.0.x refuses kernel 6.19+ (SERVER-121912)
       mongodb_ami_filter: ubuntu/images/hvm-ssd-gp3/ubuntu-noble-24.04-amd64-server-20260714
       mongodb_ami_owner: "099720109477"
