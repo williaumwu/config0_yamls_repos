@@ -17,8 +17,10 @@ global:
 # node sets the size: t3.large (8 GiB) holds its 6 GiB heap ceiling.
 #
 # env_streaming is a Method Helper, so its one job would get the default
-# 4800-second timeout. The network, EKS and the seven Kafka tiers take longer,
-# so spec.schedule sets 7200, as the env_streaming README says.
+# 4800-second timeout. The env_streaming README estimates the network, EKS and
+# the seven Kafka tiers at about 60 to 75 minutes. That is an estimate until a
+# run measures it, and it is close to the 4800-second limit, so spec.schedule
+# sets 7200.
 #
 # PRECONDITION: an onboarded tenant (story 00) and server-config/config0.yaml run
 # in ap-northeast-1 (install_name server-config). keypair_vars and install_vars
