@@ -1,0 +1,110 @@
+# One kafka_on_ec2 stack in ap-northeast-1, the Kafka twin of mongodb/: a
+# Confluent 5.3.1 cluster on private EC2 servers, configured over the SSM
+# executor (no bastion, no SSH key of its own). Three ZooKeeper nodes prove the
+# ensemble, three brokers prove replication and in-sync replicas above one
+# broker, and schema registry, connect, ksql, rest and control center run one
+# each: eleven servers. The run's first job records the cluster CA, the second
+# builds the servers and installs the seven tiers in order.
+#
+# Every Kafka node takes the same instance_type, so the control center node
+# sets the size for all of them: t3.large (8 GiB) holds control center's
+# 6 GiB heap ceiling and connect's 2.4 GB idle.
+#
+# PRECONDITION: an onboarded tenant (story 00).
+#
+# PRECONDITION: server-config/config0.yaml has run in ap-northeast-1
+# (install_name server-config). keypair_vars and install_vars read its records.
+#
+# PRECONDITION: story 07's ssm-host-docker/ chain is up in ap-northeast-1.
+# network_vars and sg_vars read its vpc and security_group records, and its NAT
+# instance gives the private subnets egress.
+#
+# Estimates, not measured: about 2 hours build to destroy, about USD 2.50
+# (eleven t3.large). Status: never run.
+
+global:
+  arguments:
+    aws_default_region: ap-northeast-1
+
+labels:
+  general:
+    environment: dev
+    purpose: eval-kafka
+  infrastructure:
+    cloud: aws
+    product: kafka
+
+selectors:
+  network_vars:
+    match:
+      filter:
+        resource_type: vpc
+      labels:
+        environment: dev
+        purpose: ssm-host-docker
+        area: network
+        region: ap-northeast-1
+        cloud: aws
+  sg_vars:
+    match:
+      filter:
+        resource_type: security_group
+      labels:
+        environment: dev
+        purpose: ssm-host-docker
+        area: network
+        cloud: aws
+  # Region prerequisites, installed once by server-config/config0.yaml.
+  keypair_vars:
+    match:
+      filter:
+        resource_type: ssh_key_pair
+      labels:
+        purpose: server-configuration
+        region: ap-northeast-1
+  install_vars:
+    match:
+      filter:
+        resource_type: ssm_ec2_exec_eventbridge_install
+      labels:
+        purpose: server-configuration
+        region: ap-northeast-1
+
+stacks:
+  kafka_cluster:
+    stack: config0-hub:::kafka::kafka_on_ec2
+    labels:
+      - general
+      - infrastructure
+    arguments:
+      kafka_cluster: kafka-cluster-dev
+      num_of_zookeeper: 3
+      num_of_broker: 3
+      num_of_schema_registry: 1
+      num_of_connect: 1
+      num_of_ksql: 1
+      num_of_rest: 1
+      num_of_control_center: 1
+      vpc_id: selector:::network_vars::vpc_id
+      subnet_ids: selector:::network_vars::private_subnet_ids
+      sg_id: selector:::sg_vars::db_sg_id
+      ssh_key_name: selector:::keypair_vars::key_name
+      instance_profile_name: selector:::install_vars::instance_profile_name
+      managed_tag_key: selector:::install_vars::managed_tag_key
+      managed_tag_value: selector:::install_vars::managed_tag_value
+      instance_type: t3.large
+      install_name: server-config
+      cloud_tags_hash:
+        environment: dev
+        purpose: eval-kafka
+        product: kafka
+    selectors:
+      - network_vars
+      - sg_vars
+      - keypair_vars
+      - install_vars
+    spec:
+      serialization:
+        to_base64:
+          arguments:
+            - cloud_tags_hash

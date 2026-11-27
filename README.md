@@ -58,7 +58,7 @@ because discovery raises when two installs exist in one region.
 
 | Install | Folder | Region | Install name | Stories that read it |
 |---|---|---|---|---|
-| region prerequisite (ap-northeast-1) | `server-config/` | `ap-northeast-1` | `server-config` | 07, 08, 09, `ec2-public-ssh/`, `ec2-windows/`, `rds-iam/`, `elasticache/`, `docdb/` |
+| region prerequisite (ap-northeast-1) | `server-config/` | `ap-northeast-1` | `server-config` | 07, 08, 09, `ec2-public-ssh/`, `ec2-windows/`, `rds-iam/`, `elasticache/`, `docdb/`, `kafka/`, `envstreaming-track/` |
 | region prerequisite (eu-west-1) | `server-config-euw1/` | `eu-west-1` | `server-euw1` | 109 |
 
 Story 07 is the install test and uses its own `install_name: story07`, not either row above.
@@ -79,6 +79,7 @@ time without their selectors matching each other's records.
 | `vpc-track/` | `eval-vpc` | single run, runs in parallel with the other tracks |
 | `envsql-track/` | `eval-envsql` | single run (`env_name: evalsql`, kept distinct from `platform/env-sql`) |
 | `envnosql-track/` | `eval-envnosql` | single run (`env_name: evalnosql`, MongoDB replica + EKS, story 09). Needs `server-config` in the region. |
+| `envstreaming-track/` | `eval-envstreaming` | single run (`env_name: evalstreaming`, Kafka on EC2 + EKS). Needs `server-config` in the region. |
 | `platform/` | `eval-config0` | one sequential track: `vpc` -> `network-vars-set` -> `nat` -> `rds` -> `eks` |
 | `platform/env-sql/` | `eval-config0-env` | single run, story 105, passing as of 2026-08-20. Self-contained: brings its own network substack, depends on none of 102-104. |
 | `platform/env-nosql/` | `eval-config0-nosql` | single run, story 109 (`env_name: nosql`), never run. Self-contained the same way in its own purpose namespace, so a live 105 never satisfies its checks; depends on none of 102-105. Needs the `server-euw1` install (`server-config-euw1/`) in the platform's region (eu-west-1). |
@@ -92,11 +93,13 @@ time without their selectors matching each other's records.
 ## Regions
 
 AWS allows 5 VPCs per region by default, so the parallel tracks are spread across four
-regions rather than piled into one. Each region below stays at 3 VPCs or fewer.
+regions rather than piled into one. `ap-northeast-1` lists 7 VPCs in total, more than that
+limit, so its configs run one at a time or a few at a time, never all at once, and the region
+stays within 5 VPCs. Each other region stays at 3 VPCs or fewer.
 
 | Region | Tracks | VPCs created |
 |---|---|---|
-| `ap-northeast-1` | `server-config/` (0), `ssm-host-docker/` (1), `mongodb/` (0), `workspace-isolation/` + `workspace-two-calls/` (0), `envnosql-track/` (1, via env_nosql's network substack), `ec2-public-ssh/` (0), `ec2-windows/` (0), `rds-iam/` (1), `ecs/` (1), `docdb/` (1), `elasticache/` (1) | 6 |
+| `ap-northeast-1` | `server-config/` (0), `ssm-host-docker/` (1), `mongodb/` (0), `kafka/` (0), `workspace-isolation/` + `workspace-two-calls/` (0), `envnosql-track/` (1, via env_nosql's network substack), `envstreaming-track/` (1, via env_streaming's network substack), `ec2-public-ssh/` (0), `ec2-windows/` (0), `rds-iam/` (1), `ecs/` (1), `docdb/` (1), `elasticache/` (1) | 7 |
 | `ap-southeast-1` | `vpc-track/` (1), `rds-track/` (1), `eks-track/` (1) | 3 |
 | `eu-west-1` | `server-config-euw1/` (0), `platform/` (1), `platform/env-sql/` (1), `platform/env-nosql/` (1) | 3 |
 | `us-west-2` | `multistack-track/` (1), `envsql-track/` (1), `ssm-ec2-exec-eventbridge-longbuild/` (1) | 3 |
