@@ -93,7 +93,9 @@ time without their selectors matching each other's records.
 ## Regions
 
 AWS allows 5 VPCs per region by default, so the parallel tracks are spread across four
-regions rather than piled into one. Each region below stays at 3 VPCs or fewer.
+regions rather than piled into one. `ap-northeast-1` lists 7 VPCs in total, more than that
+limit, so its configs run one at a time or a few at a time, never all at once, and the region
+stays within 5 VPCs. Each other region stays at 3 VPCs or fewer.
 
 | Region | Tracks | VPCs created |
 |---|---|---|
