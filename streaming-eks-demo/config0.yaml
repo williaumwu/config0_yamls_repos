@@ -4,24 +4,20 @@
 # vpc and security_group records under purpose: config0. Rewritten in v2 from the
 # old-format env-sql/config0-streaming-eks-demo.yml.
 #
-# This config cannot pass today, for two reasons in the stack, not in this
-# config. The bastion's bootstrap calls stack.host_bootstrap, which the rewrite
-# removed, and kafka_on_ec2 does not give its servers the SSM executor's
-# instance profile and managed tag. It is kept current for when the Kafka stack
-# is repaired.
+# No bastion host: kafka_on_ec2 builds the Kafka nodes in the private subnets and
+# configures them over the region's SSM executor, as mongodb-eks-demo/ does for
+# MongoDB. Every Kafka node takes the same instance type, so the control center
+# node sets the size: t3.large (8 GiB) holds its 6 GiB heap ceiling.
 #
 # PRECONDITION: env-sql/config0.yaml (story 05, purpose: config0, eu-west-1) has
 # run and its network is still up. It is the only config that writes the vpc and
-# security_group records these selectors read.
+# security_group records these selectors read, and its NAT instance gives the
+# private subnets egress.
 #
 # PRECONDITION: the eu-west-1 server-config install (server-config-euw1/,
-# install_name server-euw1) must already be there. kafka_eks passes
-# install_name to kafka_on_ec2 for its host orders.
-#
-# Unlike mongodb_eks, kafka_on_ec2 still builds a bastion host in the public
-# subnets, so bastion_sg_id and bastion_subnet_ids are required. Its cleanup
-# job destroys the bastion when creation finishes, because bastion_destroy
-# defaults to the string "null", which is true.
+# install_name server-euw1) must already be there. keypair_vars and install_vars
+# read its records, and kafka_eks passes install_name to kafka_on_ec2 for its
+# host orders.
 #
 # No eks_node_role_arn: the aws_eks_nodegroup substack reads the node role off
 # the eks record of its own cluster, as in envnosql-track/.
@@ -52,6 +48,23 @@ selectors:
         environment: dev
         purpose: config0
 
+  # Region prerequisites, installed once by server-config-euw1/config0.yaml.
+  keypair_vars:
+    match:
+      filter:
+        resource_type: ssh_key_pair
+      labels:
+        purpose: server-configuration
+        region: eu-west-1
+
+  install_vars:
+    match:
+      filter:
+        resource_type: ssm_ec2_exec_eventbridge_install
+      labels:
+        purpose: server-configuration
+        region: eu-west-1
+
 stacks:
   kafka-eks:
     stack: config0-hub:::devops-solutions::kafka_eks
@@ -64,10 +77,14 @@ stacks:
       private_subnet_ids: selector:::network_vars::private_subnet_ids:csv
       db_sg_id: selector:::sg_vars::db_sg_id
       eks_cluster_sg_id: selector:::sg_vars::bastion_sg_id
-      # no effect today: kafka_on_ec2 skips the filter, aws_ec2_server picks Ubuntu 24.04
+      ssh_key_name: selector:::keypair_vars::key_name
+      instance_profile_name: selector:::install_vars::instance_profile_name
+      managed_tag_key: selector:::install_vars::managed_tag_key
+      managed_tag_value: selector:::install_vars::managed_tag_value
+      install_name: server-euw1
       kafka_ami_filter: ubuntu/images/hvm-ssd-gp3/ubuntu-noble-24.04-amd64-server-*
       kafka_ami_owner: "099720109477"
-      kafka_instance_type: t3.micro
+      kafka_instance_type: t3.large
       kafka_disksize: 25
       kafka_num_of_zookeeper: 1
       kafka_num_of_schema_registry: 1
@@ -76,12 +93,6 @@ stacks:
       kafka_num_of_ksql: 1
       kafka_num_of_connect: 1
       kafka_num_of_control_center: 1
-      install_name: server-euw1
-      # no effect today: kafka_on_ec2 skips the filter, aws_ec2_server picks Ubuntu 24.04
-      bastion_ami_filter: ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-*
-      bastion_ami_owner: "099720109477"
-      bastion_sg_id: selector:::sg_vars::bastion_sg_id
-      bastion_subnet_ids: selector:::network_vars::public_subnet_ids
       eks_cluster_version: "1.37"
       eks_node_ami_type: AL2023_x86_64_STANDARD
       cloud_tags_hash:
@@ -90,6 +101,8 @@ stacks:
     selectors:
       - network_vars
       - sg_vars
+      - keypair_vars
+      - install_vars
     spec:
       serialization:
         to_base64:
