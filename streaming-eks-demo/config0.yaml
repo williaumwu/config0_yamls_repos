@@ -2,7 +2,13 @@
 # schema registry, connect, rest, ksql and control center, one each) and an EKS
 # cluster in an existing network. network_vars and sg_vars find that network's
 # vpc and security_group records under purpose: config0. Rewritten in v2 from the
-# old-format env-sql/config0-streaming-eks-demo.yml. Never run.
+# old-format env-sql/config0-streaming-eks-demo.yml.
+#
+# This config cannot pass today, for two reasons in the stack, not in this
+# config. The bastion's bootstrap calls stack.host_bootstrap, which the rewrite
+# removed, and kafka_on_ec2 does not give its servers the SSM executor's
+# instance profile and managed tag. It is kept current for when the Kafka stack
+# is repaired.
 #
 # PRECONDITION: env-sql/config0.yaml (story 05, purpose: config0, eu-west-1) has
 # run and its network is still up. It is the only config that writes the vpc and
@@ -13,9 +19,9 @@
 # install_name to kafka_on_ec2 for its host orders.
 #
 # Unlike mongodb_eks, kafka_on_ec2 still builds a bastion host in the public
-# subnets, so bastion_sg_id and bastion_subnet_ids are required. kafka_eks does
-# not pass bastion_destroy on, so the bastion stays up until the project is
-# removed.
+# subnets, so bastion_sg_id and bastion_subnet_ids are required. Its cleanup
+# job destroys the bastion when creation finishes, because bastion_destroy
+# defaults to the string "null", which is true.
 #
 # No eks_node_role_arn: the aws_eks_nodegroup substack reads the node role off
 # the eks record of its own cluster, as in envnosql-track/.
@@ -58,7 +64,7 @@ stacks:
       private_subnet_ids: selector:::network_vars::private_subnet_ids:csv
       db_sg_id: selector:::sg_vars::db_sg_id
       eks_cluster_sg_id: selector:::sg_vars::bastion_sg_id
-      # the kafka_on_ec2 default
+      # no effect today: kafka_on_ec2 skips the filter, aws_ec2_server picks Ubuntu 24.04
       kafka_ami_filter: ubuntu/images/hvm-ssd-gp3/ubuntu-noble-24.04-amd64-server-*
       kafka_ami_owner: "099720109477"
       kafka_instance_type: t3.micro
@@ -71,6 +77,7 @@ stacks:
       kafka_num_of_connect: 1
       kafka_num_of_control_center: 1
       install_name: server-euw1
+      # no effect today: kafka_on_ec2 skips the filter, aws_ec2_server picks Ubuntu 24.04
       bastion_ami_filter: ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-*
       bastion_ami_owner: "099720109477"
       bastion_sg_id: selector:::sg_vars::bastion_sg_id
