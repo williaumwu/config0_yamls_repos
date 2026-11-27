@@ -1,12 +1,19 @@
 # One rds_eks stack: a MySQL RDS and an EKS cluster in an existing network.
-# network_vars and eks_info find that network and the EKS record under
-# purpose: config0. Rewritten in v2 from the old-format
+# network_vars and sg_vars find that network's vpc and security_group records
+# under purpose: config0. Rewritten in v2 from the old-format
 # env-sql/config0-rds-eks-demo.yml.
 #
 # env-sql/config0.yaml runs rds_eks inside env_sql, which brings its own network
 # substack. This one runs rds_eks alone and reads a network that is already
 # there. Like the old file it sets no aws_default_region, so the region is the
-# stack's default.
+# stack's default, eu-west-1.
+#
+# PRECONDITION: env-sql/config0.yaml (story 05, purpose: config0, eu-west-1) has
+# run and its network is still up. It is the only config that writes the vpc and
+# security_group records these selectors read.
+#
+# No eks_node_role_arn: the aws_eks_nodegroup substack reads the node role off
+# the eks record of its own cluster, as in env-sql/.
 
 labels:
   general:
@@ -16,21 +23,19 @@ labels:
 selectors:
   network_vars:
     match:
+      filter:
+        resource_type: vpc
       labels:
         environment: dev
         purpose: config0
 
-  eks_info:
+  sg_vars:
     match:
       filter:
-        resource_type: eks
+        resource_type: security_group
       labels:
         environment: dev
         purpose: config0
-      keys:
-        provider: aws
-        region: eu-west-1
-        aws_default_region: eu-west-1
 
 stacks:
   rds_eks:
@@ -42,19 +47,20 @@ stacks:
       vpc_id: selector:::network_vars::vpc_id
       public_subnet_ids: selector:::network_vars::public_subnet_ids:csv
       private_subnet_ids: selector:::network_vars::private_subnet_ids:csv
-      db_sg_id: selector:::network_vars::db_sg_id
+      db_sg_id: selector:::sg_vars::db_sg_id
       db_engine: MySQL
-      db_engine_version: "5.7.44"
+      db_engine_version: "8.0.46"
       db_allocated_storage: 14
       db_instance_class: db.t3.micro
-      eks_cluster_sg_id: selector:::network_vars::bastion_sg_id
-      eks_node_role_arn: selector:::eks_info::node_role_arn
+      eks_cluster_sg_id: selector:::sg_vars::bastion_sg_id
+      eks_cluster_version: "1.37"
+      eks_node_ami_type: AL2023_x86_64_STANDARD
       cloud_tags_hash:
         environment: dev
         purpose: config0
     selectors:
       - network_vars
-      - eks_info
+      - sg_vars
     spec:
       serialization:
         to_base64:
