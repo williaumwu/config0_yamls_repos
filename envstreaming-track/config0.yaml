@@ -1,0 +1,110 @@
+global:
+  arguments:
+    aws_default_region: ap-northeast-1
+
+# Self-contained multistack, the streaming twin of envnosql-track/ (env_nosql).
+# env_streaming's `network` substack builds its own evalstreaming-vpc (+ subnets,
+# route tables, security groups, network_vars_set, NAT instance), then
+# `kafka_eks` builds the Kafka cluster on private EC2 servers and the EKS cluster
+# in parallel. purpose: eval-envstreaming namespaces these resources apart from
+# the other eval stories, so this track runs at the same time as them.
+# The selectors below query env_streaming's OWN in-run resources (skip-and-leave
+# at Python mint, resolve at Go dispatch after the network substack writes them
+# back).
+#
+# Kafka runs one node of each of the seven kinds (every kafka_num_of_* at its
+# default of 1). Every node takes the same instance type, so the control center
+# node sets the size: t3.large (8 GiB) holds its 6 GiB heap ceiling.
+#
+# env_streaming is a Method Helper, so its one job would get the default
+# 4800-second timeout. The network, EKS and the seven Kafka tiers take longer,
+# so spec.schedule sets 7200, as the env_streaming README says.
+#
+# PRECONDITION: an onboarded tenant (story 00) and server-config/config0.yaml run
+# in ap-northeast-1 (install_name server-config). keypair_vars and install_vars
+# read its records.
+#
+# Estimates, not measured: about 2.5 hours build to destroy, about USD 2.30
+# (seven t3.large, EKS, one EKS node, the NAT instance). Status: never run.
+labels:
+  general:
+    environment: dev
+    purpose: eval-envstreaming
+
+selectors:
+  vpc_info:
+    match:
+      filter:
+        resource_type: vpc
+      labels:
+        environment: dev
+        purpose: eval-envstreaming
+      expect:
+        optional: true
+
+  sg_vars:
+    match:
+      filter:
+        resource_type: security_group
+      labels:
+        environment: dev
+        purpose: eval-envstreaming
+      expect:
+        optional: true
+
+  # Region prerequisites, installed once by server-config/config0.yaml. No
+  # bastion host: the Kafka nodes are configured over the SSM executor.
+  keypair_vars:
+    match:
+      filter:
+        resource_type: ssh_key_pair
+      labels:
+        purpose: server-configuration
+        region: ap-northeast-1
+
+  install_vars:
+    match:
+      filter:
+        resource_type: ssm_ec2_exec_eventbridge_install
+      labels:
+        purpose: server-configuration
+        region: ap-northeast-1
+
+stacks:
+  env_3tier_streaming:
+    stack: config0-hub:::devops-solutions::env_streaming
+    labels:
+      - general
+    arguments:
+      env_name: evalstreaming
+      aws_default_region: ap-northeast-1
+      vpc_id: selector:::vpc_info::vpc_id
+      public_subnet_ids: selector:::vpc_info::public_subnet_ids:csv
+      private_subnet_ids: selector:::vpc_info::private_subnet_ids:csv
+      private_route_table_id: selector:::vpc_info::private_route_table_id
+      db_sg_id: selector:::sg_vars::db_sg_id
+      eks_cluster_sg_id: selector:::sg_vars::bastion_sg_id
+      ssh_key_name: selector:::keypair_vars::key_name
+      instance_profile_name: selector:::install_vars::instance_profile_name
+      managed_tag_key: selector:::install_vars::managed_tag_key
+      managed_tag_value: selector:::install_vars::managed_tag_value
+      install_name: server-config
+      kafka_instance_type: t3.large
+      eks_cluster_version: "1.37"
+      eks_node_ami_type: AL2023_x86_64_STANDARD
+      cloud_tags_hash:
+        environment: dev
+        purpose: eval-envstreaming
+    selectors:
+      - vpc_info
+      - sg_vars
+      - keypair_vars
+      - install_vars
+    spec:
+      serialization:
+        to_base64:
+          arguments:
+            - cloud_tags_hash
+      schedule:
+        archive:
+          timeout: 7200
