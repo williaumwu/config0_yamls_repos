@@ -77,7 +77,6 @@ stacks:
       vpc_name: ssm-host-docker-vpc
       sg_name: eval-mongodb-one
       vpc_id: selector:::network_vars::vpc_id
-      tier_level: "3"
       cloud_tags_hash:
         environment: dev
         purpose: eval-mongodb-one
