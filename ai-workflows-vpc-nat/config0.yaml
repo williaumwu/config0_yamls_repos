@@ -59,6 +59,5 @@ stacks:
       public_subnet_ids: selector:::vpc_vars::public_subnet_ids:csv
       private_route_table_id: selector:::vpc_vars::private_route_table_id
       instance_types: t3.nano,t3a.nano
-      cidr_ingress_accept: 0.0.0.0/0
     selectors:
       - vpc_vars

@@ -115,7 +115,6 @@ stacks:
       public_subnet_ids: selector:::network_vars::public_subnet_ids:csv
       private_route_table_id: selector:::network_vars::private_route_table_id
       instance_types: t3.nano,t3a.nano
-      cidr_ingress_accept: 0.0.0.0/0
     selectors:
       - network_vars
 
