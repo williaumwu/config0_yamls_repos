@@ -2,7 +2,7 @@
 # It tests the attempts the platform has: no attempt may succeed, then each attempt's code is judged against the one before.
 # max_attempts 3, interactive no. The review is real and unscripted: nothing tells the reviewer what to score or find.
 # No attempt can pass: the review schema caps the score at 9 and the threshold is 10, so 9 < 10 every time.
-# The schema asks for at least one finding: a below-threshold review with no findings ends the group at that attempt.
+# The schema asks for at least one finding, none of them blank: a below-threshold review with no findings ends the group at that attempt.
 # Attempts 1 and 2 hand their review's findings to the next brief. Attempt 3 closes the group failed, so the run ends
 # failed by design, and the server ai-<run id> stays until Remove Project.
 
@@ -47,7 +47,7 @@ stacks:
         {"type": "object", "required": ["score", "findings"],
         "properties": {"score": {"type": "integer", "minimum": 0, "maximum": 9,
         "description": "Your honest score of the change. The scale here ends at 9, the best."},
-        "findings": {"type": "array", "minItems": 1, "maxItems": 5, "items": {"type": "string", "minLength": 20},
+        "findings": {"type": "array", "minItems": 1, "maxItems": 5, "items": {"type": "string", "minLength": 20, "pattern": "\\S"},
         "description": "Concrete problems or improvements, most valuable first. Name the function and the input or line each one is about."}}}
       threshold: 10
       interactive: "no"
