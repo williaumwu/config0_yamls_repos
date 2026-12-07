@@ -1,0 +1,73 @@
+# User story 19: three attempts at one real coding task, judged attempt against attempt.
+# It tests the attempts the platform has: no attempt may succeed, then each attempt's code is judged against the one before.
+# max_attempts 3, interactive no. The review is real and unscripted: nothing tells the reviewer what to score or find.
+# No attempt can pass: the review schema caps the score at 9 and the threshold is 10, so 9 < 10 every time.
+# The schema asks for at least one finding: a below-threshold review with no findings ends the group at that attempt.
+# Attempts 1 and 2 hand their review's findings to the next brief. Attempt 3 closes the group failed, so the run ends
+# failed by design, and the server ai-<run id> stays until Remove Project.
+
+global:
+  metadata:
+    workflow:
+      category: ai
+  arguments:
+    aws_default_region: ap-northeast-1
+
+iterate_group:
+  match:
+    filter:
+      resource_type: attempt_group
+    keys:
+      name: iterate
+
+stacks:
+  task:
+    stack: config0-hub:::aws::ai_task_per_run
+    selectors:
+      - iterate_group
+    arguments:
+      # Fixtures.
+      subnet_id: subnet-0df609094a0975441   # public subnet of ai-workflows-vpc-nat: AI test servers use the internet gateway, no NAT (2026-11-02)
+      public_subnet: true
+      repository_url: https://github.com/williaumwu/config0-ai-workflows-acceptance
+      branch: acceptance
+      repository_credential_set_name: ACCEPTANCE_REPO_TOKEN
+      artifact_prefix: s3://config0-tmp-62635338/ai-acceptance/iterate/
+      # The work call: claude on the OAuth set phase 4 proved.
+      adapter: claude
+      model: haiku
+      key_set_name: CLAUDE_CODE_OAUTH_TOKEN
+      # The review call: a separate model on its own key (pi on the OpenAI set phase 4 proved).
+      review_adapter: pi
+      review_model: openai/gpt-5-mini
+      review_key_set_name: OPENAI_API_KEY
+      # Still an integer 0 to 10 with findings, as the review evaluation checks. The descriptions reach the reviewer:
+      # pi's prompt carries the schema.
+      review_task_schema: >-
+        {"type": "object", "required": ["score", "findings"],
+        "properties": {"score": {"type": "integer", "minimum": 0, "maximum": 9,
+        "description": "Your honest score of the change. The scale here ends at 9, the best."},
+        "findings": {"type": "array", "minItems": 1, "maxItems": 5, "items": {"type": "string", "minLength": 20},
+        "description": "Concrete problems or improvements, most valuable first. Name the function and the input or line each one is about."}}}
+      threshold: 10
+      interactive: "no"
+      answer_wait_seconds: 28800
+      max_turns: 40
+      max_budget_usd: 1
+      max_attempts: 3
+      phase2complete_timeout: 900
+      run_timeout: 18000
+      task_name: iterate
+      result_selector: iterate_group
+      task_schema: >-
+        {"type": "object", "required": ["summary", "findings_addressed"],
+        "properties": {"summary": {"type": "string"}, "findings_addressed": {"type": "array", "items": {"type": "string"}}},
+        "additionalProperties": false}
+      task: >-
+        Write a small Python module, src/cron_next.py, with one public function, next_run(expression, after). expression is a standard five-field cron expression: minute, hour, day of month, month, day of week. after is a naive datetime.datetime. The function returns the first datetime strictly later than after that matches the expression, with seconds and microseconds set to 0. Follow the standard cron rules for lists, ranges, steps, month and weekday names, and for expressions that restrict both the day of month and the day of week. Raise ValueError with a clear message for an expression that is not valid, and for one that can never match a date. It must stay fast for expressions that match rarely. Use the Python standard library only. Write unit tests with the unittest module in src/test_cron_next.py and run them from the src folder with: python3 -B -m unittest test_cron_next. Make the code clear enough for another engineer to maintain. Change no other file. If a paragraph after this one lists a review's findings on an earlier attempt, also do what they say. In the task result, set summary to one or two sentences on what you wrote, and set findings_addressed to the findings you dealt with, or to an empty list when there are none.
+    spec:
+      schedule:
+        # max_attempts x (1500 s work submit + 1500 s review submit (phase2complete_timeout + 600 s margin each)
+        # + 2 x 600 s evaluations + the ask pass), plus the server and the orders between; run_timeout the same.
+        archive:
+          timeout: 18000
