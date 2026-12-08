@@ -1,0 +1,76 @@
+# User story 20: Cancel of a run while Terraform, CodeBuild and an AI work order run side by side.
+#
+# work (run_cancel_check) creates the per-run server, then runs three kinds of work under one parallel anchor:
+# one SSM parameter behind a 5 minute Terraform sleep, a CodeBuild build that sleeps 8 minutes, and one attempt
+# group of two attempts. Two empty_stack orders and the server's removal are queued behind them.
+# Press Cancel run when Terraform and CodeBuild are parked and the AI call is running. Expected: Terraform and
+# CodeBuild finish, the AI call is stopped, no queued order starts, attempt 2 included, the run closes failed with
+# the close reason cancelled, and after never runs. The server ai-<run id> stays until Remove Project.
+# Not cancelled, work ends completed, removes its server, and after runs.
+#
+# The task edits NOTES.md first, so a stopped attempt has a change to commit to its attempt branch. pi, because
+# claude's bash tool times out at about 2 minutes.
+# Scan this repository first: the stack run_cancel_check and the execgroups run_cancel_check and
+# run_cancel_check_build.
+
+global:
+  metadata:
+    workflow:
+      category: ai
+  arguments:
+    aws_default_region: ap-northeast-1
+
+# The task's attempt_groups row in this run (the scope filter keeps it to the run).
+cancel_group:
+  match:
+    filter:
+      resource_type: attempt_group
+    keys:
+      name: cancel
+
+stacks:
+  work:
+    stack: williaumwu:::config0_yamls_repos::run_cancel_check
+    selectors:
+      - cancel_group
+    arguments:
+      # Fixtures.
+      subnet_id: subnet-0df609094a0975441   # public subnet of ai-workflows-vpc-nat: AI test servers use the internet gateway, no NAT (2026-11-02)
+      public_subnet: true
+      repository_url: https://github.com/williaumwu/config0-ai-workflows-acceptance
+      branch: acceptance
+      repository_credential_set_name: ACCEPTANCE_REPO_TOKEN
+      artifact_prefix: s3://config0-tmp-62635338/ai-acceptance/run-cancel/
+      key_set_name: OPENAI_API_KEY
+      # The Terraform order's SSM parameter.
+      parameter_name: /run-cancel/check
+      # The call.
+      adapter: pi
+      model: openai/gpt-5-mini
+      max_turns: 20
+      max_budget_usd: 1
+      max_attempts: 2
+      phase2complete_timeout: 900
+      run_timeout: 7200
+      task_name: cancel
+      result_selector: cancel_group
+      task_schema: >-
+        {"type": "object", "required": ["summary"],
+        "properties": {"summary": {"type": "string"}},
+        "additionalProperties": false}
+      task: >-
+        First append the line "changed before the run was cancelled" to NOTES.md at the repository root, creating the file if it is absent. Then use your bash tool to run exactly `sleep 300` and wait for it to finish. Change no other file. Then, in the task result, set summary to one sentence on what you changed.
+    spec:
+      schedule:
+        # 2 x (900 s park + 600 s margin + 600 s evaluation) + the server, the queued orders and the removal.
+        archive:
+          timeout: 6600
+
+  # Must not run after a Cancel of work.
+  after:
+    stack: williaumwu:::config0_yamls_repos::ai_clock_probe
+    dependencies:
+      - work
+    arguments:
+      label: after work
+      run_timeout: 3600
