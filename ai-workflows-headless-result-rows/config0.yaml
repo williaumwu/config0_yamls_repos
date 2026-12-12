@@ -65,7 +65,7 @@ stacks:
       calls: >-
         [{"call_name": "claude-rows-a", "adapter": "claude", "model": "haiku",
         "key_set_name": "CLAUDE_CODE_OAUTH_TOKEN", "result_selector": "claude_row_a"},
-        {"call_name": "pi-rows-b", "adapter": "pi", "model": "openai/gpt-5-mini",
+        {"call_name": "pi-rows-b", "adapter": "pi", "model": "openai/gpt-5.4-mini",
         "key_set_name": "OPENAI_API_KEY", "result_selector": "pi_row_b"}]
     spec:
       schedule:
