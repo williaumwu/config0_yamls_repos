@@ -68,8 +68,8 @@ stacks:
         "properties": {"function_name": {"type": "string"}, "greeting": {"type": "string"}},
         "additionalProperties": false}
       calls: >-
-        [{"call_name": "perm-call-1", "adapter": "pi", "model": "openai/gpt-5-mini", "key_set_name": "OPENAI_API_KEY", "result_selector": "perm_1"},
-        {"call_name": "perm-call-2", "adapter": "pi", "model": "openai/gpt-5-mini", "key_set_name": "OPENAI_API_KEY", "result_selector": "perm_2"},
+        [{"call_name": "perm-call-1", "adapter": "pi", "model": "openai/gpt-5.4-mini", "key_set_name": "OPENAI_API_KEY", "result_selector": "perm_1"},
+        {"call_name": "perm-call-2", "adapter": "pi", "model": "openai/gpt-5.4-mini", "key_set_name": "OPENAI_API_KEY", "result_selector": "perm_2"},
         {"call_name": "perm-call-3", "adapter": "claude", "model": "haiku", "key_set_name": "CLAUDE_CODE_OAUTH_TOKEN", "result_selector": "perm_3"}]
     spec:
       schedule:

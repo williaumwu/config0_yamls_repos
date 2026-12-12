@@ -36,7 +36,7 @@ stacks:
       key_set_name: CLAUDE_CODE_OAUTH_TOKEN
       # The review call: a separate model on its own key (pi on the OpenAI set phase 4 proved).
       review_adapter: pi
-      review_model: openai/gpt-5-mini
+      review_model: openai/gpt-5.4-mini
       review_key_set_name: OPENAI_API_KEY
       # The reviewer must score below the threshold: the schema caps the score at 3 (the daemon gives the model one
       # repair turn on a mismatch); still an integer 0 to 10 with findings, as the review evaluation checks.

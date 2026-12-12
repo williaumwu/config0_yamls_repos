@@ -47,7 +47,7 @@ stacks:
         "properties": {"function_name": {"type": "string"}, "greeting": {"type": "string"}},
         "additionalProperties": false}
       calls: >-
-        [{"call_name": "expired-link", "adapter": "pi", "model": "openai/gpt-5-mini", "key_set_name": "OPENAI_API_KEY", "result_selector": "clock_link"}]
+        [{"call_name": "expired-link", "adapter": "pi", "model": "openai/gpt-5.4-mini", "key_set_name": "OPENAI_API_KEY", "result_selector": "clock_link"}]
     spec:
       schedule:
         archive:
