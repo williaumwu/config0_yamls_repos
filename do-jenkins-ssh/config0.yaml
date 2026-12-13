@@ -1,0 +1,60 @@
+# Story 21 (monorepo user-stories/21-digitalocean-jenkins-ssh/JOURNEY.md):
+# Jenkins on one DigitalOcean droplet, installed by Ansible over SSH through
+# the Ansible resource wrapper (config0-hub:::ansible::resource_wrapper,
+# actions 15 ssh_key, 25 hosts, 30 playbook of config0-hub:::jenkins::on_docker).
+#
+# jenkins_on_do runs three jobs in one schedule:
+#   ssh_key     new_do_ssh_key: an EC2 key pair s21-jenkins-ssh-key in the
+#               track's AWS account (aws_default_region), its public half
+#               uploaded to DigitalOcean under the same name
+#   droplet     the droplet s21-jenkins-vm with a public address
+#   jenkins_ans jenkins_on_docker: the Ansible playbook over SSH to that address
+#
+# The DigitalOcean token comes from the input variable set `do-token`, one key
+# DO_TOKEN holding the token as entered (not base64). The user creates the set
+# on the Input Variables page first, bound to the track's AWS account.
+#
+# Smallest droplet that holds Jenkins and its docker-compose build: 1 GB.
+# One region, sgp1, the DigitalOcean region nearest the worker in ap-northeast-1.
+
+global:
+  arguments:
+    aws_default_region: ap-northeast-1
+
+labels:
+  general:
+    environment: dev
+    purpose: s21-do-jenkins
+  infrastructure:
+    cloud: do
+    product: jenkins
+    area: cicd
+
+selectors:
+  # The DigitalOcean SSH key this run uploads in its ssh_key job. It does not
+  # exist when the project is added, so it is optional and resolves when the
+  # droplet job is dispatched.
+  ssh_key_info:
+    match:
+      filter:
+        resource_type: ssh_public_key
+      labels:
+        environment: dev
+        purpose: s21-do-jenkins
+      expect:
+        optional: true
+
+stacks:
+  jenkins:
+    stack: config0-hub:::do::jenkins_on_do
+    labels:
+      - general
+      - infrastructure
+    inputvars:
+      - reference: do-token
+    arguments:
+      name: s21-jenkins
+      do_region: sgp1
+      size: s-1vcpu-1gb
+    selectors:
+      - ssh_key_info
