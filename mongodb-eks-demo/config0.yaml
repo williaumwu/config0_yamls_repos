@@ -84,7 +84,7 @@ stacks:
       managed_tag_value: selector:::install_vars::managed_tag_value
       install_name: server-euw1
       # pinned: mongod 8.0.x refuses kernel 6.19+ (SERVER-121912)
-      mongodb_ami_filter: ubuntu/images/hvm-ssd-gp3/ubuntu-noble-24.04-amd64-server-20260714
+      mongodb_ami_filter: ubuntu/images/hvm-ssd-gp3/ubuntu-noble-24.04-amd64-server-20261211
       mongodb_ami_owner: "099720109477"
       mongodb_num_of_replicas: 3
       mongodb_instance_type: t3.micro

@@ -131,7 +131,7 @@ stacks:
       rds_name: eval-config0-rds-iam
       allocated_storage: 14
       db_name: app
-      engine_version: "8.0.46"
+      engine_version: "9.7"
       publish_creds: true
       # needs the aws_storage publish that adds this input to aws_rds
       iam_database_authentication_enabled: "true"

@@ -5,10 +5,10 @@
 # aws_ec2_server's ec2_server execgroup is a plain aws_instance (no
 # provisioner, no cloud-init dependency; user_data defaults to null), so it
 # brings up Windows unchanged: ami_filter/ami_owner pick the AMI. Windows
-# Server 2022 AMIs ship the SSM agent.
+# Server 2025 AMIs ship the SSM agent.
 #
 # Caveats:
-# - disksize 30: the Windows Server 2022 Full Base root snapshot is 30 GiB;
+# - disksize 30: the Windows Server 2025 Full Base root snapshot is 30 GiB;
 #   the stack default of 20 fails the launch.
 # - The key pair is NOT ignored on Windows: GetPasswordData returns the
 #   password encrypted with it, so the server-config key pair's private key
@@ -70,7 +70,7 @@ stacks:
       - infrastructure
     arguments:
       hostname: ec2-windows-01
-      ami_filter: Windows_Server-2022-English-Full-Base-*
+      ami_filter: Windows_Server-2025-English-Full-Base-*
       ami_owner: amazon
       instance_type: t3.medium
       disksize: 30

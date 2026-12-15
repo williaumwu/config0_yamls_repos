@@ -50,7 +50,7 @@ stacks:
       eks_cluster_sg_id: selector:::sg_vars::bastion_sg_id
       db_engine: MySQL
       db_name: app
-      db_engine_version: "8.0.46"
+      db_engine_version: "9.7"
       db_allocated_storage: 14
       db_instance_class: db.t3.micro
       eks_cluster_version: "1.37"
