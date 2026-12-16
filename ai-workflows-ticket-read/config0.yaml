@@ -13,3 +13,4 @@ stacks:
       task_name: connections
       ticket_ref: CON-183
       linear_set_name: LINEAR_API_KEY
+      run_timeout: 900
