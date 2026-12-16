@@ -1,0 +1,76 @@
+# CON-172 C1 live acceptance: a CloudFormation stack made, read, updated and removed through Config0.
+# `parameter` runs config0-hub:::config0_core::cloudformation_executor with a literal template that
+# makes one Standard SSM parameter. `read` runs after it and reads the recorded output through a selector.
+# No VPC, no NAT, no endpoints, no server.
+global:
+  arguments:
+    aws_default_region: ap-northeast-1
+
+labels:
+  general:
+    environment: dev
+    purpose: eval-cfn
+  infrastructure:
+    cloud: aws
+    product: cloudformation
+    area: parameter
+    scenario: cfn-parameter
+
+selectors:
+  parameter_vars:
+    match:
+      filter:
+        resource_type: cloudformation_stack
+      labels:
+        environment: dev
+        purpose: eval-cfn
+        scenario: cfn-parameter
+      expect:
+        must_be_one: true
+
+stacks:
+  parameter:
+    stack: config0-hub:::config0_core::cloudformation_executor
+    labels:
+      - general
+      - infrastructure
+    arguments:
+      stack_name: eval-cfn-parameter
+      parameters: '{"Message": "first value"}'
+      output_keys: ParameterName
+      template_body: |
+        AWSTemplateFormatVersion: "2010-09-09"
+        Parameters:
+          Message:
+            Type: String
+        Resources:
+          Parameter:
+            Type: AWS::SSM::Parameter
+            Properties:
+              Name: /eval-cfn/parameter
+              Type: String
+              Tier: Standard
+              Value: !Ref Message
+        Outputs:
+          ParameterName:
+            Value: !Ref Parameter
+
+  read:
+    stack: config0-hub:::config0_core::output_resource_to_ui
+    labels:
+      - general
+      - infrastructure
+    dependencies:
+      - parameter
+    selectors:
+      - parameter_vars
+    arguments:
+      name: eval-cfn-parameter
+      resource_type: cloudformation_stack
+      prefix_key: selector:::parameter_vars::output_parameter_name
+      publish_keys_hash: '["output_parameter_name"]'
+    spec:
+      serialization:
+        to_base64:
+          arguments:
+            - publish_keys_hash

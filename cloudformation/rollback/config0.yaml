@@ -1,0 +1,36 @@
+# CON-172 C1 live acceptance: a CloudFormation create that fails. The wait condition gets no signal,
+# times out after 30 seconds, and CloudFormation rolls the stack back. Config0 records the stack as
+# install_unconfirmed. No VPC, no NAT, no endpoints, no server.
+global:
+  arguments:
+    aws_default_region: ap-northeast-1
+
+labels:
+  general:
+    environment: dev
+    purpose: eval-cfn
+  infrastructure:
+    cloud: aws
+    product: cloudformation
+    area: rollback
+    scenario: cfn-rollback
+
+stacks:
+  rollback:
+    stack: config0-hub:::config0_core::cloudformation_executor
+    labels:
+      - general
+      - infrastructure
+    arguments:
+      stack_name: eval-cfn-rollback
+      template_body: |
+        AWSTemplateFormatVersion: "2010-09-09"
+        Resources:
+          Handle:
+            Type: AWS::CloudFormation::WaitConditionHandle
+          Wait:
+            Type: AWS::CloudFormation::WaitCondition
+            Properties:
+              Handle: !Ref Handle
+              Timeout: "30"
+              Count: 1

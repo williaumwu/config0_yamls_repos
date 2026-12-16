@@ -88,6 +88,8 @@ time without their selectors matching each other's records.
 | `docdb/` | `docdb` | single run, CON-11 `docdb` kind target: own VPC -> DocumentDB 5.0 cluster (one `db.t3.medium` instance) -> host `docdb-host-01` in the same VPC. Needs `server-config` and the `aws_storage` publish that adds the `aws_docdb` stack. |
 | `elasticache/` | `elasticache` | single run, CON-11 `elasticache` kind target: own VPC -> Redis OSS ElastiCache replication group `eval-config0-cache` with RBAC user group `eval-config0-cache-users` -> host `elasticache-host-01` in the same VPC. Needs `server-config` and the `aws_storage` publish that adds the `aws_elasticache` stack. |
 | `ecs/` | `ecs` | single run, CON-11 `ecs` kind target: own VPC -> ECS cluster `eval-config0-ecs` with one nginx Fargate service `web`, ECS Exec on, no public IP. Needs the `aws` publish that adds the `aws_ecs_service` stack. |
+| `cloudformation/` | `eval-cfn` | single run, CON-172 `cloudformation_executor`: `parameter` makes one Standard SSM parameter from a literal template, `read` reads its output through a selector. Region `ap-northeast-1`. No VPC. |
+| `cloudformation/rollback/` | `eval-cfn` | single run, CON-172: a CloudFormation create whose wait condition times out after 30 seconds, so the stack rolls back and Config0 records an `install_unconfirmed` row. Region `ap-northeast-1`. No VPC. |
 
 ## Regions
 
