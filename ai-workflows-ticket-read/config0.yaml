@@ -1,0 +1,15 @@
+# Wave 1 live check: a script order reads the saved Linear key and the Linear test issue, no model call, no server.
+global:
+  metadata:
+    workflow:
+      category: ai
+  arguments:
+    aws_default_region: ap-northeast-1
+
+stacks:
+  ticket:
+    stack: config0-hub:::aws::ticket_in
+    arguments:
+      task_name: connections
+      ticket_ref: CON-183
+      linear_set_name: LINEAR_API_KEY
