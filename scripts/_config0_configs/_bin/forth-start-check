@@ -50,21 +50,11 @@ def restrict_child() -> None:
     code = ctypes.create_string_buffer(b"".join(struct.pack("HBBI", *rule) for rule in rules))
     program = struct.pack("HP", len(rules), ctypes.addressof(code))
     libc = ctypes.CDLL(None, use_errno=True)
-    # PR_SET_NO_NEW_PRIVS, then PR_SET_SECCOMP with SECCOMP_MODE_FILTER. Never run unrestricted.
     os.write(2, b'stage:no_new_privs\n')
-    flags = [line for line in Path('/proc/self/status').read_text().splitlines() if line.startswith('NoNewPrivs:')]
-    initial = libc.prctl(39, 0, 0, 0, 0)
-    read_errno = ctypes.get_errno() if initial == -1 else 0
-    if libc.prctl(38, 1, 0, 0, 0):
-        # Test whether the kernel accepts the exact filter. Exit here either way, before compile.
-        set_errno = ctypes.get_errno()
-        os.write(2, b'stage:check filter permission\n')
-        installed = libc.prctl(22, 2, program, 0, 0)
-        filter_errno = ctypes.get_errno() if installed == -1 else 0
-        os.write(2, f'{flags} GET_NO_NEW_PRIVS={initial} errno={read_errno}, SET_NO_NEW_PRIVS errno={set_errno}, SET_SECCOMP={installed} errno={filter_errno}\n'.encode())
-        os._exit(1)
-    os.write(2, b'stage:seccomp\n')
-    if libc.prctl(22, 2, program, 0, 0):
+    if not any(line.split() == ['NoNewPrivs:', '1'] for line in Path('/proc/self/status').read_text().splitlines()):
+        raise RuntimeError('no_new_privs not set')
+    os.write(2, b'stage:seccomp SET_MODE_FILTER\n')
+    if libc.syscall({'x86_64': 317, 'aarch64': 277}[os.uname().machine], 1, 0, program):
         raise OSError(ctypes.get_errno(), "cannot isolate Forth")
 
 
