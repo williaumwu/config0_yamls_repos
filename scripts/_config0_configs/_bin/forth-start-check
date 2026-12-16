@@ -1,0 +1,231 @@
+#!/usr/bin/env python3
+"""Run the pinned Forth tests here. Only evaluate(input_data) runs in the child."""
+
+import base64
+from contextlib import ExitStack
+import ctypes
+import hashlib
+import importlib
+import json
+import os
+from pathlib import Path
+import re
+import resource
+import socket
+import struct
+import subprocess
+import sys
+import tempfile
+import time
+import types
+import unittest
+
+SNAPSHOT = "7e0611e77b54e2dea774cdc0aa00cf9f7ed6144f"
+SUITE_URL = (f"https://raw.githubusercontent.com/Aider-AI/polyglot-benchmark/{SNAPSHOT}"
+             "/python/exercises/practice/forth/forth_test.py")
+SUITE_SHA256 = "05f78a51ce5b3e18439088442925c7cea5b1fb1703bc10832dd048c057b7639c"
+TOTAL = 54
+
+
+def restrict_child() -> None:
+    """Linux seccomp. Only memory, signals, clock, exit and inherited I/O, never open, socket or fork."""
+    os.write(2, b'stage:limits\n')
+    resource.setrlimit(resource.RLIMIT_AS, (128 << 20, 128 << 20))
+    resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
+    # Linux audit architecture and syscall numbers in the same order for both ABIs:
+    # read, write, close, mmap, mprotect, munmap, brk, mremap, madvise, futex,
+    # rt_sigaction, rt_sigprocmask, rt_sigreturn, clock_gettime, exit, exit_group.
+    arch, allowed = {
+        "x86_64": (0xC000003E, (0, 1, 3, 9, 10, 11, 12, 25, 28, 202, 13, 14, 15, 228, 60, 231)),
+        "aarch64": (0xC00000B7, (63, 64, 57, 222, 226, 215, 214, 216, 233, 98, 134, 135, 139, 113, 93, 94)),
+    }[os.uname().machine]
+    # Classic BPF over struct seccomp_data: verify arch at offset 4, then syscall at offset 0.
+    load, equal, ret = 0x20, 0x15, 0x06
+    kill = (ret, 0, 0, 0)
+    accept = (ret, 0, 0, 0x7FFF0000)
+    rules = [(load, 0, 0, 4), (equal, 1, 0, arch), kill, (load, 0, 0, 0)]
+    for number in allowed:
+        rules.extend([(equal, 0, 1, number), accept])
+    rules.append(kill)
+    code = ctypes.create_string_buffer(b"".join(struct.pack("HBBI", *rule) for rule in rules))
+    program = struct.pack("HP", len(rules), ctypes.addressof(code))
+    libc = ctypes.CDLL(None, use_errno=True)
+    # PR_SET_NO_NEW_PRIVS, then PR_SET_SECCOMP with SECCOMP_MODE_FILTER. Never run unrestricted.
+    os.write(2, b'stage:no_new_privs\n')
+    if libc.prctl(38, 1, 0, 0, 0):
+        raise OSError(ctypes.get_errno(), 'cannot set no_new_privs')
+    os.write(2, b'stage:seccomp\n')
+    if libc.prctl(22, 2, program, 0, 0):
+        raise OSError(ctypes.get_errno(), "cannot isolate Forth")
+
+
+def child() -> None:
+    # Once restricted, imports cannot open files. Load the standard library
+    # modules used for parsing, arithmetic and type annotations first.
+    for name in ("collections", "dataclasses", "decimal", "enum", "fractions", "functools", "itertools",
+                 "math", "operator", "re", "shlex", "string", "typing"):
+        os.write(2, f'stage:import {name}\n'.encode())
+        importlib.import_module(name)
+    os.write(2, b'stage:read\n')
+    code = Path("forth.py").read_bytes()
+    implementation = types.ModuleType("forth")
+    sys.modules["forth"] = implementation
+    restrict_child()
+    os.write(2, b'stage:compile\n')
+    compiled = compile(code, 'forth.py', 'exec')
+    os.write(2, b'stage:import forth\n')
+    exec(compiled, vars(implementation))
+    from forth import StackUnderflowError, evaluate
+
+    os.write(1, b"ready")
+    while request := os.read(0, 65536):
+        try:
+            stack = evaluate(json.loads(request))
+        except (StackUnderflowError, ValueError, ZeroDivisionError) as error:
+            reply = [type(error).__name__, list(error.args)]
+        except (LookupError, TypeError, ArithmeticError, AssertionError, RecursionError) as error:
+            # An uncaught empty-stack pop, for example, fails that case, not the remaining tests.
+            reply = ["error", type(error).__name__]
+        else:
+            reply = ["stack", stack if isinstance(stack, list) else None]
+        os.write(1, json.dumps(reply).encode())
+
+
+class StackUnderflowError(Exception):
+    """The exception the tests import across the process boundary."""
+
+
+def unverified(reason: str, head: str | None = None) -> dict:
+    return {"status": "unverified", "head": head, "summary": reason, "first_error": reason, "log_ref": None}
+
+
+def run_suite(head: str, source: bytes, suite: bytes, timeout: float = 15) -> dict:
+    if hashlib.sha256(suite).hexdigest() != SUITE_SHA256:
+        return unverified("Missing or changed Forth suite")
+    # The trusted process runs the untouched tests. The child cannot see test
+    # code, credentials or unittest results. Only a single input crosses at a time.
+    deadline = time.monotonic() + timeout
+    with tempfile.TemporaryDirectory() as directory:
+        folder = Path(directory)
+        (folder / "forth.py").write_bytes(source)
+        tests = folder / "forth_test.py"
+        tests.write_bytes(suite)
+        return score(deadline, tests, head)
+
+
+def _start_child(folder: Path, resources: ExitStack) -> tuple[socket.socket, subprocess.Popen]:
+    # The worker zip's Python needs its shared libraries, but not the worker's credentials.
+    env = {"LD_LIBRARY_PATH": os.environ["LD_LIBRARY_PATH"]} if "LD_LIBRARY_PATH" in os.environ else {}
+    parent, peer = socket.socketpair(type=socket.SOCK_SEQPACKET)
+    resources.enter_context(parent)
+    with peer:
+        proc = subprocess.Popen([sys.executable, "-I", "-S", "-B", str(Path(__file__).resolve()), "--child"],
+                                cwd=folder, env=env, stdin=peer, stdout=peer, stderr=subprocess.PIPE)
+    resources.enter_context(proc)
+    resources.callback(proc.kill)
+    return parent, proc
+
+
+def score(deadline: float, tests: Path, head: str) -> dict:
+    errors = {error.__name__: error for error in (StackUnderflowError, ValueError, ZeroDivisionError)}
+    channel = None
+    stopped = None
+    result = unittest.TestResult()
+
+    def remaining() -> float:
+        seconds = deadline - time.monotonic()
+        if seconds <= 0:
+            raise TimeoutError("Forth timed out")
+        return seconds
+
+    def evaluate(lines: list[str]) -> list[int]:
+        nonlocal channel, stopped
+        if channel is None:
+            try:
+                channel, proc = _start_child(tests.parent, resources)
+            except OSError as error:
+                stopped = f"Cannot start Forth: {error}"
+                result.stop()
+                raise
+            try:
+                channel.settimeout(remaining())
+                ready = channel.recv(64)
+            except TimeoutError:
+                stopped = "Forth timed out"
+                result.stop()
+                raise
+            if ready != b"ready":
+                rc = proc.wait(timeout=remaining())
+                stderr = proc.stderr.read().decode(errors='replace').splitlines()
+                stages = [s for s in stderr if s.startswith('stage:')]
+                stage = stages[-1] if stages else 'stage:Python startup'
+                last = stderr[-1] if stderr and stderr[-1] != stage else 'no stderr'
+                stopped = f'child code {rc} {stage}: {last[:300]}'
+                result.stop()
+                raise RuntimeError(stopped)
+        try:
+            channel.settimeout(remaining())
+            channel.send(json.dumps(lines).encode())
+            channel.settimeout(remaining())
+            reply = channel.recv(65536)
+        except TimeoutError:
+            stopped = "Forth timed out"
+            result.stop()
+            raise
+        except (BrokenPipeError, ConnectionResetError):
+            reply = b""
+        if not reply:
+            # unittest records this case as an error. The next case starts a fresh child.
+            resources.close()
+            channel = None
+            raise RuntimeError("Forth process stopped")
+        kind, value = json.loads(reply)
+        if kind == "error":
+            raise RuntimeError(value)
+        if kind != "stack":
+            raise errors[kind](*value)
+        return value
+
+    forth = types.ModuleType("forth")
+    forth.evaluate = evaluate
+    forth.StackUnderflowError = StackUnderflowError
+    sys.modules["forth"] = forth
+    module = types.ModuleType("forth_test")
+    try:
+        exec(compile(tests.read_bytes(), str(tests), "exec"), vars(module))
+    finally:
+        del sys.modules["forth"]
+    with ExitStack() as resources:
+        unittest.defaultTestLoader.loadTestsFromModule(module).run(result)
+    if stopped:
+        return unverified(stopped, head)
+    if result.testsRun != TOTAL or result.skipped or result.expectedFailures or result.unexpectedSuccesses:
+        return unverified("Forth suite incomplete", head)
+    failed = sorted(case.id().split(".")[-1] for case, _ in result.failures + result.errors)
+    passed = TOTAL - len(failed)
+    return {"status": "failed" if failed else "passed", "head": head, "summary": f"Forth: {passed}/{TOTAL} passed",
+            "first_error": failed[0] if failed else None, "log_ref": None, "failed_cases": failed,
+            "passed_count": passed, "total_count": TOTAL}
+
+
+def main() -> None:
+    import requests
+
+    from config0_stack_runtime.run_store import write_entry
+
+    starter = requests.get(SUITE_URL.replace('forth_test.py', 'forth.py'), timeout=15)
+    starter.raise_for_status()
+    if hashlib.sha256(starter.content).hexdigest() != '9acd281e02feff4fc5ae766063a1ce1290b625bb930cc8f54c15a0109610e562':
+        raise ValueError('starter changed')
+    suite = requests.get(SUITE_URL, timeout=15)
+    suite.raise_for_status()
+    value = run_suite(SNAPSHOT, starter.content, suite.content)
+    value['python'] = sys.version
+    write_entry(os.environ['RUN_ID'], ['checks', 'forth', 1, 'startup'], value, env=os.environ)
+
+
+if __name__ == "__main__":
+    if sys.argv[1:] == ["--child"]:
+        child()
+    else:
+        main()
