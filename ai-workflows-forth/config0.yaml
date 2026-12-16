@@ -1,0 +1,64 @@
+# CON-164. One trial on the AI workflows card server, not six trial runs.
+global:
+  metadata:
+    workflow:
+      category: ai
+  arguments:
+    aws_default_region: ap-northeast-1
+
+forth_group:
+  match:
+    filter:
+      resource_type: attempt_group
+    keys:
+      name: forth
+
+stacks:
+  task:
+    stack: config0-hub:::aws::ai_task
+    selectors: [forth_group]
+    arguments:
+      hostname: agent-forth
+      artifact_prefix: s3://config0-tmp-62635338/ai-acceptance/forth/
+      repository_url: https://github.com/williaumwu/config0-forth-trial-1
+      branch: forth
+      repository_credential_set_name: ACCEPTANCE_REPO_TOKEN
+      task_name: forth
+      result_selector: forth_group
+      checks: >-
+        [{"check_name":"forth","stack":"config0-hub:::aws::forth_check","arguments":{
+        "repository_url":"https://github.com/williaumwu/config0-forth-trial-1",
+        "repository_credential_set_name":"ACCEPTANCE_REPO_TOKEN"}}]
+      # Adapted prompt. Every style uses this exact task value.
+      task: >-
+        Complete forth.py using the Python standard library and the rules in .docs/instructions.md
+        and .docs/instructions.append.md. evaluate takes a list of strings and returns the stack as a list,
+        bottom first. Defining a number as a word raises ValueError("illegal operation").
+        A definition keeps the meanings its words had when you defined it, even after you redefine them.
+        Write and run your own unittest cases in test_forth.py. Change only those two Python files.
+        Work offline. Do not look up tests or solutions. Summarize the change and what you tested.
+      task_schema: >-
+        {"type":"object","required":["summary"],"properties":{"summary":{"type":"string"}},"additionalProperties":false}
+      adapter: claude
+      model: haiku
+      key_set_name: CLAUDE_CODE_OAUTH_TOKEN
+      review_adapter: pi
+      review_model: openai/gpt-5.4-mini
+      review_key_set_name: OPENAI_API_KEY
+      judges: >-
+        [{"area":"correctness","task":"Check the Forth implementation and its own tests against the instructions and the independent check. Cite a concrete example for each finding. Score zero unless all 54 independent cases passed on this head."}]
+      final_judge_task: >-
+        Score zero unless the Forth check passed all 54 cases on this attempt's head.
+        Give failed case names or the reason the result is unverified. Confirm other findings against
+        the code before reporting them. A correct solution with no findings can score 10.
+      threshold: 8
+      interactive: "no"
+      max_attempts: 3
+      max_turns: 40
+      max_budget_usd: 1
+      phase2complete_timeout: 1200
+      run_timeout: 27000
+    spec:
+      schedule:
+        archive:
+          timeout: 27000
