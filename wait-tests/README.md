@@ -1,6 +1,6 @@
 # wait-tests
 
-Eight wait-row scenarios, one folder each, all running
+Nine wait-row scenarios, one folder each, all running
 `config0-hub:::config0_core::wait_test` (scenarios e and h also pull in
 `config0-hub:::config0_core::wait_test_child`). Orders are `echo ok` / `exit 1` /
 `sleep 20`; no cloud resource is created. Both stacks must be scanned before use.
@@ -27,3 +27,4 @@ anchor. WAIT = the `check-wait::api` row (`dependencies.prior_all == true`,
 | e | `set_parallel(); wait_test_child(slow); wait_all(); ok` | `E.005` is A; `E.010.005.005` is A-child; `E.015.started_at` (WAIT) later than `E.010.005.010.completed_at` (the grandchild slow order) |
 | g | `slow; set_parallel(); ok; ok; wait_all(); ok` | `E.010` is A; `E.025.started_at` later than `E.005.completed_at` |
 | h | `set_parallel(); child(fast) as B; child(slow) as C; wait_all(); ok` | `E.005` is A, `E.010.005.005` is A-B, and `E.015.005.005` is A-C; `E.010.005.025.started_at` (WAIT-B) earlier than `E.015.005.010.completed_at` (C's slow); `E.020.started_at` (WAIT-A) not earlier than every `E.*.completed_at` (compare full-precision timestamps); job `completed`. B's post-wait order finishing before C's slow is a race, not a pass condition. WAIT-B later than C's slow = scope leaked = FAIL |
+| interactive | `echo ok; interactive order ("Run the final echo?", timeout 120 s); echo ok` | the interactive order parks, the run page shows its panel with Approve and Deny. Approve: the interactive order `completed` with `metadata.answer.kind == approve`, the final echo starts only after it and logs `ok`, job `completed`. Deny: the interactive order `failed` with answer `deny`, the final echo never starts (no `started_at`, no log), job `failed`. No answer for 120 s: the interactive order `timed_out`, exit 155, no answer, the final echo never starts, job `failed`; a late answer does not restart it. The first echo stays `completed` in all three |
