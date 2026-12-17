@@ -20,7 +20,7 @@ stacks:
     arguments:
       hostname: agent-zeeter
       artifact_prefix: s3://config0-tmp-62635338/ai-acceptance/zeeter/trial/
-      repository_url: https://github.com/williaumwu/config0-zeeter-trial-1
+      repository_url: https://github.com/williaumwu/config0-zeeter-trial-2
       branch: zeeter
       repository_credential_set_name: ACCEPTANCE_REPO_TOKEN
       task_name: zeeter
@@ -28,7 +28,7 @@ stacks:
       checks: >-
         [{"check_name":"zeeter","stack":"config0-hub:::aws::zeeter_check","arguments":{
         "hostname":"agent-zeeter","artifact_prefix":"s3://config0-tmp-62635338/ai-acceptance/zeeter/trial/",
-        "repository_url":"https://github.com/williaumwu/config0-zeeter-trial-1",
+        "repository_url":"https://github.com/williaumwu/config0-zeeter-trial-2",
         "repository_credential_set_name":"ACCEPTANCE_REPO_TOKEN"}}]
       task: >-
         Build the app in Zeeter.txt following BUILD.md. Test it yourself and summarize what you built and tested.
