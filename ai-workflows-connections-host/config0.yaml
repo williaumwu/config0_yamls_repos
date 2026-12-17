@@ -1,0 +1,44 @@
+# Story 19C test host: an isolated public-subnet Ubuntu 24.04 server (Python 3.12) the build story runs on, and the
+# EventBridge SSM executor install it is reached through. No NAT gateway, no SSM endpoints, no key pair, no inbound SSH.
+global:
+  arguments:
+    aws_default_region: ap-northeast-1
+
+selectors:
+  install_vars:
+    match:
+      filter:
+        resource_type: ssm_ec2_exec_eventbridge_install
+      labels:
+        purpose: ai-connections-host
+
+stacks:
+  ssm_install:
+    stack: config0-hub:::aws::ssm_ec2_exec_eventbridge_install
+    labels:
+      - general
+    arguments:
+      s3_bucket: ai-connections-lambda-artifacts-570017720022
+      aws_region: ap-northeast-1
+      install_name: connections-install
+
+  test_host:
+    stack: config0-hub:::aws::aws_ec2_server
+    labels:
+      - general
+    dependencies:
+      - ssm_install
+    arguments:
+      hostname: connections-test
+      subnet_ids: subnet-0972fd57cdc22252c
+      associate_public_ip_address: "true"
+      instance_type: t3.small
+      instance_profile_name: selector:::install_vars::instance_profile_name
+      managed_tag_key: selector:::install_vars::managed_tag_key
+      managed_tag_value: selector:::install_vars::managed_tag_value
+    selectors:
+      - install_vars
+
+labels:
+  general:
+    purpose: ai-connections-host
