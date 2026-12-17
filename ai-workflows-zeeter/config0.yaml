@@ -1,0 +1,62 @@
+# One trial. Use the same brief and browser check for each of the six styles.
+global:
+  metadata:
+    workflow:
+      category: ai
+  arguments:
+    aws_default_region: ap-northeast-1
+
+zeeter_group:
+  match:
+    filter:
+      resource_type: attempt_group
+    keys:
+      name: zeeter
+
+stacks:
+  task:
+    stack: config0-hub:::aws::ai_task
+    selectors: [zeeter_group]
+    arguments:
+      hostname: agent-zeeter
+      artifact_prefix: s3://config0-tmp-62635338/ai-acceptance/zeeter/trial/
+      repository_url: https://github.com/williaumwu/config0-zeeter-trial-1
+      branch: zeeter
+      repository_credential_set_name: ACCEPTANCE_REPO_TOKEN
+      task_name: zeeter
+      result_selector: zeeter_group
+      checks: >-
+        [{"check_name":"zeeter","stack":"config0-hub:::aws::zeeter_check","arguments":{
+        "hostname":"agent-zeeter","artifact_prefix":"s3://config0-tmp-62635338/ai-acceptance/zeeter/trial/",
+        "repository_url":"https://github.com/williaumwu/config0-zeeter-trial-1",
+        "repository_credential_set_name":"ACCEPTANCE_REPO_TOKEN"}}]
+      task: >-
+        Build the app in Zeeter.txt following BUILD.md. Test it yourself and summarize what you built and tested.
+        Work only in this checkout. Do not look up the benchmark, tests, other runs or solutions.
+      task_schema: >-
+        {"type":"object","required":["summary"],"properties":{"summary":{"type":"string"}},"additionalProperties":false}
+      adapter: claude
+      model: haiku
+      key_set_name: CLAUDE_CODE_OAUTH_TOKEN
+      review_adapter: pi
+      review_model: openai/gpt-5.4-mini
+      review_key_set_name: OPENAI_API_KEY
+      review_max_budget_usd: 0.5
+      judges: >-
+        [{"area":"correctness","task":"Check this app against Zeeter.txt and BUILD.md using this checkout and the browser result only. Give each failed workflow name and observation, not the test instructions. Cite a concrete example for each other finding. Score zero unless all ten workflows passed on this head."}]
+      final_judge_task: >-
+        Score zero unless the current Zeeter result is passed with ten of ten workflows on this head.
+        In findings include every failed workflow name and observation, or the install, startup or verification reason.
+        Never include test instructions. Confirm other findings against the code. Use only this checkout and the supplied evidence.
+        A correct app with no findings can score 10.
+      threshold: 8
+      interactive: "no"
+      max_attempts: 2
+      max_turns: 160
+      max_budget_usd: 6.5
+      phase2complete_timeout: 3600
+      run_timeout: 54000
+    spec:
+      schedule:
+        archive:
+          timeout: 54000
