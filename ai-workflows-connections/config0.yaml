@@ -22,5 +22,5 @@ stacks:
       repository_url: https://github.com/williaumwu/config0-ai-workflows-acceptance
       branch: connections
       repository_credential_set_name: ACCEPTANCE_REPO_TOKEN
-      ticket_ref: CON-185
+      ticket_ref: CON-187
       linear_set_name: LINEAR_API_KEY

@@ -20,4 +20,4 @@ stacks:
       git_repo: config0-ai-workflows-acceptance
       git_url: git@github.com:williaumwu/config0-ai-workflows-acceptance.git
       ecr_repo_name: ai-connections
-      branch: config0/attempts/e4953fdb31e6e3a5
+      branch: REPLACE_WITH_ATTEMPT_BRANCH
