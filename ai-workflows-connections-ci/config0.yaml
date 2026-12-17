@@ -1,0 +1,23 @@
+# Add this project while the story waits, before the daemon pushes the attempt branch.
+global:
+  arguments:
+    aws_default_region: ap-northeast-1
+    suffix_id: wu570017720022
+
+stacks:
+  ci_install:
+    stack: config0-hub:::devops-solutions::setup_codebuild_ci
+    arguments:
+      ci_environment: connections
+  app_ci:
+    stack: config0-hub:::devops-solutions::add_codebuild_ci
+    dependencies: [ci_install]
+    inputvars:
+      - reference: github-token
+    arguments:
+      ci_environment: connections
+      codebuild_name: ai-connections
+      git_repo: config0-ai-workflows-acceptance
+      git_url: git@github.com:williaumwu/config0-ai-workflows-acceptance.git
+      ecr_repo_name: ai-connections
+      branch: config0/attempts/e4953fdb31e6e3a5
