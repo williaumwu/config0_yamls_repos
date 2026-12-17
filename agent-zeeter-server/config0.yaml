@@ -1,0 +1,21 @@
+# Server for one Anthropic-style project: t3.large, max_concurrent 2.
+global:
+  metadata:
+    workflow:
+      category: ai
+  arguments:
+    aws_default_region: ap-northeast-1
+
+stacks:
+  server:
+    stack: config0-hub:::aws::agent_server
+    arguments:
+      hostname: agent-zeeter
+      lifetime: permanent
+      instance_type: t3.large
+      max_concurrent: 2
+      public_subnet: true
+      subnet_id: subnet-0df609094a0975441
+      artifact_prefix: s3://config0-tmp-62635338/ai-acceptance/zeeter/
+      key_set_names: CLAUDE_CODE_OAUTH_TOKEN,ANTHROPIC_API_KEY,OPENAI_API_KEY,ACCEPTANCE_REPO_TOKEN
+      run_timeout: 3600
