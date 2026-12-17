@@ -1,0 +1,35 @@
+global:
+  metadata:
+    workflow:
+      category: ai
+  arguments:
+    aws_default_region: ap-northeast-1
+
+zeeter_group:
+  match:
+    filter:
+      resource_type: attempt_group
+    keys:
+      name: zeeter
+
+stacks:
+  task:
+    stack: config0-hub:::aws::plan_build_evaluate
+    selectors: [zeeter_group]
+    arguments:
+      hostname: agent-zeeter
+      artifact_prefix: s3://config0-tmp-62635338/ai-acceptance/zeeter/anthropic/
+      repository_url: https://github.com/williaumwu/config0-zeeter-anthropic-1
+      branch: zeeter
+      repository_credential_set_name: ACCEPTANCE_REPO_TOKEN
+      task: >-
+        Build the app in Zeeter.txt following BUILD.md. Test it yourself and summarize what you built and tested.
+        Work only in this checkout. Do not look up the benchmark, tests, other runs or solutions.
+        Use JavaScript and Node 26 with built-in modules only. Install and run offline.
+        Write Node tests in test/*.test.js or test/*.test.mjs. Format JavaScript with
+        /opt/zeeter/node_modules/.bin/prettier --no-config --write .
+      run_timeout: 54000
+    spec:
+      schedule:
+        archive:
+          timeout: 54000
