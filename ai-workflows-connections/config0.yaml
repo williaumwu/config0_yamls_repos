@@ -11,7 +11,7 @@ stacks:
     arguments:
       hostname: agent-connections
       test_hostname: connections-test
-      install_name: connections-install
+      install_name: conn19c
       s3_bucket_output: ai-connections-codebuild-wu570017720022-output
       action_path: /reverse/config0
       expected: 0gifnoc
