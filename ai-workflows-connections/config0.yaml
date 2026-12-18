@@ -12,15 +12,21 @@ stacks:
       hostname: agent-connections
       test_hostname: connections-test
       install_name: conn19c
-      s3_bucket_output: ai-connections-codebuild-wu570017720022-output
+      build_command: bash build
       action_path: /reverse/config0
       expected: 0gifnoc
       notify_set_name: CONNECTIONS_WEBHOOK
       app_url: http://dev101:3001
       threshold: 7
+      adapter: pi
+      model: openai/gpt-6.3-astra
+      key_set_name: OPENAI_API_KEY
+      review_adapter: claude
+      review_model: claude-opus-5-5
+      review_key_set_name: CLAUDE_CODE_OAUTH_TOKEN
       artifact_prefix: s3://config0-tmp-62635338/ai-acceptance/connections/
       repository_url: https://github.com/williaumwu/config0-ai-workflows-acceptance
       branch: connections
       repository_credential_set_name: ACCEPTANCE_REPO_TOKEN
-      ticket_ref: CON-189
+      ticket_ref: CON-194
       linear_set_name: LINEAR_API_KEY
