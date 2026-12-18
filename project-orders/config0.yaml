@@ -1,0 +1,24 @@
+global:
+  arguments:
+    aws_default_region: ap-northeast-1
+
+stacks:
+  stack_z:
+    stack: "github::::williaumwu:::config0-e2e-authoring::stack_z:4"
+    arguments:
+      project_adds:
+        - project_name: orders-trial
+          kind: trial
+          family: project-orders-proof
+          remove: true
+          sha256: "ab1ed885620759dfd5d1ecc0f7d5c21134de0330534591a93c559f788a235051"
+        - project_name: orders-kept
+          kind: kept
+          family: project-orders-proof
+          remove: false
+          sha256: "958b3bbaea1447774dd39c843b46afb74010b705f0f132ba0c1ca18e5b3570d7"
+      project_status: ["87db02f026d5f85cfc1da26a268c3030800133897090fc475e2e766fc308a8bc", "66ce4d49a77067ecfbf03babfbee3e9e81a963bbeeb3dbee4831f4c0612f0370"]
+      trial_yaml: "Z2xvYmFsOgogIGFyZ3VtZW50czoKICAgIGF3c19kZWZhdWx0X3JlZ2lvbjogYXAtbm9ydGhlYXN0LTEKCnN0YWNrczoKICB0cmlhbDoKICAgIHN0YWNrOiAiZ2l0aHViOjo6OndpbGxpYXVtd3U6Ojpjb25maWcwLWUyZS1hdXRob3Jpbmc6OnByb2plY3RfdHJpYWw6MSIKICAgIGFyZ3VtZW50czoKICAgICAgZml4dHVyZTogInJlamVjdCIKICAgICAgc2Nhbl9zb3VyY2VzOgogICAgICAgIC0gcmVwb19vd25lcjogd2lsbGlhdW13dQogICAgICAgICAgcmVwb19uYW1lOiBjb25maWcwLWUyZS1hdXRob3JpbmcKICAgICAgICAgIHJlcG9fYnJhbmNoOiBwcm9qZWN0LW9yZGVycy1hCiAgICAgICAgICBjb21taXRfaGFzaDogIjEwOTM0NGZiZTE4N2FkZmYzOWNlZmM1ODEwYTFkMGQ5MGFmMWYzZTkiCiAgICAgICAgLSByZXBvX293bmVyOiB3aWxsaWF1bXd1CiAgICAgICAgICByZXBvX25hbWU6IGNvbmZpZzAtZTJlLWF1dGhvcmluZwogICAgICAgICAgcmVwb19icmFuY2g6IHByb2plY3Qtb3JkZXJzLWIKICAgICAgc2Vjb25kX2NvbW1pdDogIjJiNzM1ZmRjMTAyYjBmYzRmZGJjNjhjMzYxZTU2NzcwMzQ4MzQ5MTAiCg=="
+      kept_yaml: "Z2xvYmFsOgogIGFyZ3VtZW50czoKICAgIGF3c19kZWZhdWx0X3JlZ2lvbjogYXAtbm9ydGhlYXN0LTEKCnN0YWNrczoKICB0cmlhbDoKICAgIHN0YWNrOiAiZ2l0aHViOjo6OndpbGxpYXVtd3U6Ojpjb25maWcwLWUyZS1hdXRob3Jpbmc6OnByb2plY3RfdHJpYWw6MSIKICAgIGFyZ3VtZW50czoKICAgICAgZml4dHVyZTogImFjY2VwdCIKICAgICAgc2Nhbl9zb3VyY2VzOgogICAgICAgIC0gcmVwb19vd25lcjogd2lsbGlhdW13dQogICAgICAgICAgcmVwb19uYW1lOiBjb25maWcwLWUyZS1hdXRob3JpbmcKICAgICAgICAgIHJlcG9fYnJhbmNoOiBwcm9qZWN0LW9yZGVycy1hCiAgICAgICAgICBjb21taXRfaGFzaDogIjEwOTM0NGZiZTE4N2FkZmYzOWNlZmM1ODEwYTFkMGQ5MGFmMWYzZTkiCiAgICAgICAgLSByZXBvX293bmVyOiB3aWxsaWF1bXd1CiAgICAgICAgICByZXBvX25hbWU6IGNvbmZpZzAtZTJlLWF1dGhvcmluZwogICAgICAgICAgcmVwb19icmFuY2g6IHByb2plY3Qtb3JkZXJzLWIKICAgICAgc2Vjb25kX2NvbW1pdDogIjJiNzM1ZmRjMTAyYjBmYzRmZGJjNjhjMzYxZTU2NzcwMzQ4MzQ5MTAiCg=="
+      commits: ["109344fbe187adff39cefc5810a1d0d90af1f3e9", "2b735fdc102b0fc4fdbc68c361e5677034834910"]
+      probe_hashes: ["sha256:13718ba2002192b485408d982ad0b195489b1be18040bee894f95eea50be6d75", "sha256:6d9f13b50f811f5840cf9e809ac90833dd2221713a6729c5791154a319c60b81"]
