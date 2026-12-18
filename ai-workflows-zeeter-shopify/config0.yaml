@@ -11,7 +11,7 @@ stacks:
     arguments:
       hostname: agent-zeeter
       artifact_prefix: s3://config0-tmp-62635338/ai-acceptance/zeeter/shopify/
-      repository_url: https://github.com/williaumwu/config0-zeeter-shopify-3
+      repository_url: https://github.com/williaumwu/config0-zeeter-shopify-5
       branch: zeeter
       repository_credential_set_name: ACCEPTANCE_REPO_TOKEN
       adapter: claude
@@ -28,6 +28,10 @@ stacks:
         echo "8cca2e7a67e8e7d21ba7929638b18c5ad1c77a3229c1105b687dd1522b7c3fc6  $HOME/node.tar.xz" | sha256sum -c -
         python3 -I -m tarfile -e "$HOME/node.tar.xz" "$HOME"
         export PATH="$HOME/node-v26.15.0-linux-x64/bin:$PATH"
+        curl -fsSL --retry 2 https://deb.debian.org/debian/pool/main/g/gcc-14/libatomic1_14.2.0-19_amd64.deb -o "$HOME/libatomic1.deb"
+        echo "212b399aae2f7299203d261a57e49372e09565a9a5ea971905f94a3960366c05  $HOME/libatomic1.deb" | sha256sum -c -
+        dpkg-deb -x "$HOME/libatomic1.deb" "$HOME"
+        export LD_LIBRARY_PATH="$HOME/usr/lib/x86_64-linux-gnu"
         node --version
         ./install
         test -x ./start
