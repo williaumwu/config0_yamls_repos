@@ -11,7 +11,7 @@ stacks:
     arguments:
       hostname: agent-zeeter
       artifact_prefix: s3://config0-tmp-62635338/ai-acceptance/zeeter/stripebuild/
-      repository_url: https://github.com/williaumwu/config0-zeeter-stripebuild-5
+      repository_url: https://github.com/williaumwu/config0-zeeter-stripebuild-6
       branch: zeeter
       repository_credential_set_name: ACCEPTANCE_REPO_TOKEN
       adapter: pi
