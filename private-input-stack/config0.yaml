@@ -1,0 +1,20 @@
+global:
+  arguments:
+    aws_default_region: ap-northeast-1
+
+stacks:
+  stack_z:
+    stack: "github::::williaumwu:::config0-e2e-private-authoring::stack_z:1"
+    arguments:
+      scan_sources:
+        - repo_owner: williaumwu
+          repo_name: config0-e2e-private-authoring
+          repo_branch: input-stack-a
+          commit_hash: "67e577384cd9a599c3ab33872ef07428276bd6fd"
+        - repo_owner: williaumwu
+          repo_name: config0-e2e-private-authoring
+          repo_branch: input-stack-b
+          commit_hash: "122d5f281acc9243712581bd9d3cf8372cbf367c"
+      probe_hashes:
+        - "sha256:13718ba2002192b485408d982ad0b195489b1be18040bee894f95eea50be6d75"
+        - "sha256:6d9f13b50f811f5840cf9e809ac90833dd2221713a6729c5791154a319c60b81"
