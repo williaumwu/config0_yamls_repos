@@ -17,7 +17,7 @@ sys.path.insert(0, str(CODE / "src/services/aws/config0-saas-api"))
 
 from config0_saas_api.projectlib.execution.runner import execute_stack_schedule  # noqa: E402
 from config0_saas_api.projectlib.models.schedule_rows import born_retries_by_job  # noqa: E402
-from config0_saas_api.projectlib.yaml_parser_v2 import parse_config0_yaml  # noqa: E402
+from config0_saas_api.projectlib.yaml_parser_v2 import parse_config0_yaml_from_file  # noqa: E402
 from scan_stacks.stack_parser import introspect_stack  # noqa: E402
 
 RUN_PY = ROOT / "stacks/_config0_configs/run_modes_test/_files/run.py"
@@ -65,7 +65,7 @@ class TestRunModeFixtures(unittest.TestCase):
         for scenario, schedules in expected.items():
             path = ROOT / f"run-modes-{scenario}/config0.yaml"
             with self.subTest(scenario=scenario):
-                parsed = parse_config0_yaml(path.read_text())
+                parsed = parse_config0_yaml_from_file(path)
                 rows = parsed["schedules"]
                 self.assertEqual(len(rows), len(schedules))
                 for row, (name, dependencies, fail, dependency_name) in zip(rows, schedules, strict=True):
