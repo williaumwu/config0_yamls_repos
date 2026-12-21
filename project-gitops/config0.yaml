@@ -4,14 +4,14 @@ global:
 
 stacks:
   project_gitops:
-    stack: "github::::williaumwu:::config0-e2e-authoring::project_gitops:1"
+    stack: "github::::williaumwu:::config0-e2e-authoring::project_gitops:2"
     arguments:
       project_status: ["dc7df29d871c1852ed6ade923ca03ffb67a47c82af5bcf0efd839bce55ccadd5"]
       project_replay:
         - project_id: "dc7df29d871c1852ed6ade923ca03ffb67a47c82af5bcf0efd839bce55ccadd5"
-          card_id: "jn77dgjk9kr8nhm4583yd29zy18mds50"
+          card_id: ""
           repo: "williaumwu/config0-e2e-gitops"
       project_drift:
         - project_id: "dc7df29d871c1852ed6ade923ca03ffb67a47c82af5bcf0efd839bce55ccadd5"
-          card_id: "jn77dgjk9kr8nhm4583yd29zy18mds50"
+          card_id: ""
           repo: "williaumwu/config0-e2e-gitops"
