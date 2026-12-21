@@ -1,0 +1,30 @@
+global:
+  metadata:
+    workflow:
+      category: ai
+  arguments:
+    aws_default_region: ap-northeast-1
+
+stacks:
+  parent:
+    stack: "github::::williaumwu:::config0-e2e-authoring::park_project_trial:"
+    spec:
+      schedule:
+        archive:
+          timeout: 600
+    arguments:
+      run_timeout: 900
+      project_wait_seconds: 3600
+      project_adds:
+        - project_name: "park-trial-reject-c1r1797875057"
+          kind: trial
+          family: "project-park-proof-c1r1797875057"
+          remove: true
+          sha256: "27991471a11ff4fd6c13b6ac5558b6500820df9ee80159dea58a2baba62179a2"
+        - project_name: "park-trial-accept-c1r1797875057"
+          kind: trial
+          family: "project-park-proof-c1r1797875057"
+          remove: true
+          sha256: "0fcff0cd987eab14e4540c2d7fc6a4031118fe2e8be969d8e37d6da7013ff7d5"
+      project_status: ["f5763f76c08f4ca9453b8b7c2eed6f07493d277aedaf1246491ccd89f0812c37", "704ca9b522b2f37ab7dc5639075904d330b00a7d6713e78db8fe66bbb0a76e8e"]
+      trial_yamls: ["Z2xvYmFsOgogIGFyZ3VtZW50czoKICAgIGF3c19kZWZhdWx0X3JlZ2lvbjogYXAtbm9ydGhlYXN0LTEKCnN0YWNrczoKICB0cmlhbDoKICAgIHN0YWNrOiAiZ2l0aHViOjo6OndpbGxpYXVtd3U6Ojpjb25maWcwLWUyZS1hdXRob3Jpbmc6OnBhcmtfdHJpYWw6IgogICAgc3BlYzoKICAgICAgc2NoZWR1bGU6CiAgICAgICAgYXJjaGl2ZToKICAgICAgICAgIHRpbWVvdXQ6IDM2MDAKICAgIGFyZ3VtZW50czoKICAgICAgZml4dHVyZTogcmVqZWN0Cg==", "Z2xvYmFsOgogIGFyZ3VtZW50czoKICAgIGF3c19kZWZhdWx0X3JlZ2lvbjogYXAtbm9ydGhlYXN0LTEKCnN0YWNrczoKICB0cmlhbDoKICAgIHN0YWNrOiAiZ2l0aHViOjo6OndpbGxpYXVtd3U6Ojpjb25maWcwLWUyZS1hdXRob3Jpbmc6OnBhcmtfdHJpYWw6IgogICAgc3BlYzoKICAgICAgc2NoZWR1bGU6CiAgICAgICAgYXJjaGl2ZToKICAgICAgICAgIHRpbWVvdXQ6IDM2MDAKICAgIGFyZ3VtZW50czoKICAgICAgZml4dHVyZTogYWNjZXB0Cg=="]

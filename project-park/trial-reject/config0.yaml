@@ -1,0 +1,13 @@
+global:
+  arguments:
+    aws_default_region: ap-northeast-1
+
+stacks:
+  trial:
+    stack: "github::::williaumwu:::config0-e2e-authoring::park_trial:"
+    spec:
+      schedule:
+        archive:
+          timeout: 3600
+    arguments:
+      fixture: reject
