@@ -4,7 +4,7 @@ global:
 
 stacks:
   trial:
-    stack: "github::::williaumwu:::config0-e2e-authoring::park_trial:"
+    stack: "github::::williaumwu:::config0-e2e-authoring::park_trial:1"
     spec:
       schedule:
         archive:
