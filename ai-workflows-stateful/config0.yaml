@@ -1,0 +1,16 @@
+# The first config of workflow category ai/stateful. It runs as an ai workflow does
+# (the AI workflows add-on, run_timeout per stack) and shows with the Run Workflows,
+# not on the Tickets screen. One empty_stack order. No server, no model call.
+global:
+  metadata:
+    workflow:
+      category: ai/stateful
+  arguments:
+    aws_default_region: ap-northeast-1
+
+stacks:
+  probe:
+    stack: williaumwu:::config0_yamls_repos::ai_clock_probe
+    arguments:
+      label: stateful
+      run_timeout: 900

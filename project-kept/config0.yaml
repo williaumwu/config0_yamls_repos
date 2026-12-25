@@ -7,7 +7,7 @@ stacks:
     stack: "github::::williaumwu:::config0-e2e-authoring::project_trial:1"
     arguments:
       fixture: "accept"
-      scan_sources:
+      trial_sources:
         - repo_owner: williaumwu
           repo_name: config0-e2e-authoring
           repo_branch: project-orders-a
