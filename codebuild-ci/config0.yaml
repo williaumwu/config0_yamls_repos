@@ -15,7 +15,7 @@
 # and github_ssh_upload and github_webhook read the key as stack.inputvars.
 #
 # The CI subject is github.com/williaumwu/codebuild-ci-sample: a Dockerfile at
-# its root. The run_definition's default build phase builds that Dockerfile into an
+# its root. The project's default build phase builds that Dockerfile into an
 # image and pushes it to the ECR repository named below, on every push to main.
 # git_repo is the bare repository name: the GitHub provider has no owner set,
 # so it works on the token's own account.
