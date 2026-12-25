@@ -5,7 +5,7 @@ Nine wait-row scenarios, one folder each, all running
 `config0-hub:::config0_core::wait_test_child`). Orders are `echo ok` / `exit 1` /
 `sleep 20`; no cloud resource is created. Both stacks must be scanned before use.
 
-Run one: `/config0-add-project test` pointed at `wait-tests/<scenario>/config0.yaml`.
+Run one: `/config0-add-run-definition test` pointed at `wait-tests/<scenario>/config0.yaml`.
 
 Verify, read-only, never a browser:
 

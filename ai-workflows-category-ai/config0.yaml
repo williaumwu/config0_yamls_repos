@@ -1,5 +1,5 @@
-# Phase 2 AI workflows acceptance, step 1: a project with workflow category ai.
-# Before the AI workflows add-on is installed, Add Project refuses it with 409 ai_workflows_not_installed.
+# Phase 2 AI workflows acceptance, step 1: a run_definition with workflow category ai.
+# Before the AI workflows add-on is installed, Add Run Workflow refuses it with 409 ai_workflows_not_installed.
 
 global:
   metadata:

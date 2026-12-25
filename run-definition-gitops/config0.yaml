@@ -1,0 +1,9 @@
+global:
+  arguments:
+    aws_default_region: ap-northeast-1
+
+stacks:
+  run_definition_gitops:
+    stack: "github::::williaumwu:::config0-e2e-authoring::run_definition_gitops:2"
+    arguments:
+      gitops_run_definition_id: "dc7df29d871c1852ed6ade923ca03ffb67a47c82af5bcf0efd839bce55ccadd5"

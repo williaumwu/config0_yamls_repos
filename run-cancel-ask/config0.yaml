@@ -2,7 +2,7 @@
 # max_attempts 2, interactive yes, threshold 7, answer_wait_seconds 1800. The reviewer always scores 3, so attempt 1
 # parks on its question. Press Cancel run instead of answering. Expected: the run closes failed with the close reason
 # cancelled within about a minute, not when the 30 minute answer wait ends, attempt 2 never starts, and the answer
-# form is gone. The server ai-<run id> stays until Remove Project.
+# form is gone. The server ai-<run id> stays until Remove Run Workflow.
 
 global:
   metadata:

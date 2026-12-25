@@ -1,7 +1,7 @@
 """CON-91 live repro fixture. No AWS resources, only shell orders.
 
 Job ``bad`` declares a ``conditions.frequency`` the schedule worker cannot
-parse. Add-project stores the string as written; nothing upstream checks it.
+parse. Add-run-definition stores the string as written; nothing upstream checks it.
 The schedule worker finds it when it builds the run's jobs, and fails ``bad``
 once, when ``ok``'s on_success edge arms it, with the reason on the run
 pipeline document. ``bad``'s on_failure edge then arms ``handle``, which runs

@@ -16,7 +16,7 @@ the run shows what each kind does:
 
 Cancelled, the Terraform and the CodeBuild order finish and are finalized, the AI work
 order is stopped, and nothing that was queued starts, so the server stays until Remove
-Project. Not cancelled, the run ends completed and removes its server.
+Run Workflow. Not cancelled, the run ends completed and removes its server.
 """
 
 import hashlib

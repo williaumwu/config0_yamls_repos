@@ -2,7 +2,7 @@
 # > 800) with a per-order compute size. Expected: the CodeBuild build runs on
 # BUILD_GENERAL1_MEDIUM (ComputeTypeOverride), the order completes, the
 # resource record's mod_params.env_vars carries BUILD_COMPUTE_TYPE, and the
-# project's remove fires its destroy at the same size. The stack applies a
+# run_definition's remove fires its destroy at the same size. The stack applies a
 # hashicorp/time sleep: no AWS resource.
 global:
   arguments:

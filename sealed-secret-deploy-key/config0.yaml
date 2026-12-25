@@ -3,7 +3,7 @@
 # under inputvars: and hands it to the GitHub provider as GITHUB_TOKEN
 # through the sealed SSM parameter (SSM_NAME on the tf_executor order), not
 # as a stack argument. The deploy key lands on williaumwu/codebuild-ci-sample.
-# The set `github-token` (key github_token) is made before this project is added.
+# The set `github-token` (key github_token) is made before this run_definition is added.
 global:
   arguments:
     aws_default_region: ap-northeast-1

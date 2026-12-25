@@ -3,7 +3,7 @@
 # The platform owns aws_default_region and cloud_tags_hash for this child, plus the
 # `general` + `aws_cloud` label groups, the `network_vars` selector definition and the
 # `infracost` inputvars set. None of those may appear here - a platform-owned key in
-# this file fails project creation (D5/D8).
+# this file fails run_definition creation (D5/D8).
 #
 # What is left is the business wiring: the RDS's own name/db, and the two required
 # ids read off the vars_set record via the platform's injected `network_vars` selector.

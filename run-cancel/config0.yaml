@@ -5,7 +5,7 @@
 # group of two attempts. Two empty_stack orders and the server's removal are queued behind them.
 # Press Cancel run when Terraform and CodeBuild are parked and the AI call is running. Expected: Terraform and
 # CodeBuild finish, the AI call is stopped, no queued order starts, attempt 2 included, the run closes failed with
-# the close reason cancelled, and after never runs. The server ai-<run id> stays until Remove Project.
+# the close reason cancelled, and after never runs. The server ai-<run id> stays until Remove Run Workflow.
 # Not cancelled, work ends completed, removes its server, and after runs.
 #
 # The task edits NOTES.md first, so a stopped attempt has a change to commit to its attempt branch. pi, because

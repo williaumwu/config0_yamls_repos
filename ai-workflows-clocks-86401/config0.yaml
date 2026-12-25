@@ -1,5 +1,5 @@
 # Phase 4 AI workflows acceptance, step 6: an ai workflow stack's run_timeout above
-# 86400 s is refused at add-project; nothing is dispatched.
+# 86400 s is refused at add-run-definition; nothing is dispatched.
 
 global:
   metadata:

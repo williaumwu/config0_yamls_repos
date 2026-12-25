@@ -1,7 +1,7 @@
 # One-server variant of Story 08 (mongodb/config0.yaml): num_of_replicas=1 and a
 # scenario-owned security group. The network (ssm-host-docker VPC) and the
 # region prerequisites (server-config key pair + SSM executor) are reused;
-# only the security group belongs to this scenario, so the project's own
+# only the security group belongs to this scenario, so the run_definition's own
 # execution groups (aws_sg terraform, then the MongoDB host orders) are what
 # Config0 records and exports to the GitOps repository at completion.
 # Story 08's three-server proof in mongodb/ is untouched.

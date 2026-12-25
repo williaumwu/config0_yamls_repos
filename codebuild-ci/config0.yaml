@@ -11,7 +11,7 @@
 #
 # github_token is NOT in this file. The input-variable set `github-token`, key
 # `github_token` (a token that can add a deploy key and a webhook on git_repo),
-# is made before this project is added; app_ci names the set under inputvars:,
+# is made before this run_definition is added; app_ci names the set under inputvars:,
 # and github_ssh_upload and github_webhook read the key as stack.inputvars.
 #
 # The CI subject is github.com/williaumwu/codebuild-ci-sample: a Dockerfile at

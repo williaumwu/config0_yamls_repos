@@ -33,8 +33,8 @@ uses the existing `dependency_run_ids` and `get_run_output` machinery.
    tenant-scoped QHost JWT in `QHOST_JWT_FILE`, both under the existing excluded
    credentials directory. Renew those files through the existing token issuer
    when they expire. No token belongs in a fixture or retained response.
-5. Use new project names below, or explicitly remove an earlier campaign's
-   projects first. The output names are deliberately fixed and distinct by
+5. Use new run_definition names below, or explicitly remove an earlier campaign's
+   run_definitions first. The output names are deliberately fixed and distinct by
    scenario. Do not run two copies of the same scenario concurrently.
 
 ## Local preparation check
@@ -48,38 +48,38 @@ This runs real v2 parsing, scan declaration introspection and SaaS schedule
 capture, not the live jobs. It checks the only start gate, both trigger edges,
 explicit timeouts and the four configs' dependencies.
 
-## Create the four projects through the existing wizard
+## Create the four run_definitions through the existing wizard
 
 Run these serially on main. Each command uses the existing Story 06 spec's
-config-path and project-name inputs. It proves submission and the Convex entry's
+config-path and run-definition-name inputs. It proves submission and the Convex entry's
 `adding` to `active` transition. It does not prove that the jobs have settled.
 Retain the task output, Playwright report and screenshots for each command.
 
 ```bash
-STORY06_PROJECT_NAME=con50-on-failure \
+STORY06_RUN_DEFINITION_NAME=con50-on-failure \
 STORY06_CONFIG_PATH=run-modes-on-failure/config0.yaml \
 task -d ~/project/repos/jiffy-rewrite-2026-ops e2e:williaumwu:run-spec \
   SPEC=e2e/add-story06-longbuild-e2e.spec.ts
 
-STORY06_PROJECT_NAME=con50-stage-replay \
+STORY06_RUN_DEFINITION_NAME=con50-stage-replay \
 STORY06_CONFIG_PATH=run-modes-stage-replay/config0.yaml \
 task -d ~/project/repos/jiffy-rewrite-2026-ops e2e:williaumwu:run-spec \
   SPEC=e2e/add-story06-longbuild-e2e.spec.ts
 
-STORY06_PROJECT_NAME=con50-stack-replay \
+STORY06_RUN_DEFINITION_NAME=con50-stack-replay \
 STORY06_CONFIG_PATH=run-modes-stack-replay/config0.yaml \
 task -d ~/project/repos/jiffy-rewrite-2026-ops e2e:williaumwu:run-spec \
   SPEC=e2e/add-story06-longbuild-e2e.spec.ts
 
-STORY06_PROJECT_NAME=con50-schedule-chain \
+STORY06_RUN_DEFINITION_NAME=con50-schedule-chain \
 STORY06_CONFIG_PATH=run-modes-schedule-chain/config0.yaml \
 task -d ~/project/repos/jiffy-rewrite-2026-ops e2e:williaumwu:run-spec \
   SPEC=e2e/add-story06-longbuild-e2e.spec.ts
 ```
 
-## Retain a project snapshot
+## Retain a run_definition snapshot
 
-For each project, set `PROJECT_ID` from its create response, and `LABEL` to the
+For each run_definition, set `RUN_DEFINITION_ID` from its create response, and `LABEL` to the
 scenario and observation, for example `stage-before` or `stage-after`.
 Run all three reads before and after replay. During dependency chaining, repeat
 with a new `LABEL` to retain the order in which the stacks start and settle.
@@ -88,13 +88,13 @@ retry, token minting or hidden mutation in this test helper.
 
 ```bash
 task -d ~/project/williaumwu/config0_yamls_repos/run-modes request \
-  URL="$QHOST_URL/api/v1/schedules?project_id=$PROJECT_ID" \
+  URL="$QHOST_URL/api/v1/schedules?run_definition_id=$RUN_DEFINITION_ID" \
   TOKEN_FILE="$QHOST_JWT_FILE" RECORD="$RECORD_DIR/$LABEL-schedules.json"
 task -d ~/project/williaumwu/config0_yamls_repos/run-modes request \
-  URL="$QHOST_URL/api/v1/runs?project_id=$PROJECT_ID" \
+  URL="$QHOST_URL/api/v1/runs?run_definition_id=$RUN_DEFINITION_ID" \
   TOKEN_FILE="$QHOST_JWT_FILE" RECORD="$RECORD_DIR/$LABEL-runs.json"
 task -d ~/project/williaumwu/config0_yamls_repos/run-modes request \
-  URL="$QHOST_URL/api/v1/resources?project_id=$PROJECT_ID" \
+  URL="$QHOST_URL/api/v1/resources?run_definition_id=$RUN_DEFINITION_ID" \
   TOKEN_FILE="$QHOST_JWT_FILE" RECORD="$RECORD_DIR/$LABEL-resources.json"
 ```
 
@@ -112,12 +112,12 @@ The deliberate shell command is `exit 1`, not an injected infrastructure fault.
 ## Stage replay with reused output
 
 Wait for `con50-stage-replay` to complete. Retain `stage-before` snapshots.
-Set `PROJECT_ID` to that project and `SCHEDULE_ID` to its `staged` schedule.
+Set `RUN_DEFINITION_ID` to that run_definition and `SCHEDULE_ID` to its `staged` schedule.
 
 ```bash
 task -d ~/project/williaumwu/config0_yamls_repos/run-modes request \
   METHOD=POST \
-  URL="$SAAS_API_LAMBDA_URL/api/v1/projects/$PROJECT_ID/schedules/$SCHEDULE_ID/replay" \
+  URL="$SAAS_API_LAMBDA_URL/api/v1/run-definitions/$RUN_DEFINITION_ID/schedules/$SCHEDULE_ID/replay" \
   TOKEN_FILE="$CLERK_JWT_FILE" BODY=stage-replay.json \
   RECORD="$RECORD_DIR/stage-replay-dispatch.json"
 ```
@@ -134,13 +134,13 @@ reuse rather than recomputation.
 ## Stack replay
 
 Wait for all three `con50-stack-replay` stacks to complete. Retain
-`stack-before` snapshots. Set `PROJECT_ID` to that project and `SCHEDULE_ID`
+`stack-before` snapshots. Set `RUN_DEFINITION_ID` to that run_definition and `SCHEDULE_ID`
 to its `middle` schedule.
 
 ```bash
 task -d ~/project/williaumwu/config0_yamls_repos/run-modes request \
   METHOD=POST \
-  URL="$SAAS_API_LAMBDA_URL/api/v1/projects/$PROJECT_ID/schedules/$SCHEDULE_ID/replay" \
+  URL="$SAAS_API_LAMBDA_URL/api/v1/run-definitions/$RUN_DEFINITION_ID/schedules/$SCHEDULE_ID/replay" \
   TOKEN_FILE="$CLERK_JWT_FILE" BODY=stack-replay.json \
   RECORD="$RECORD_DIR/stack-replay-dispatch.json"
 ```
@@ -160,7 +160,7 @@ Second must not start before first completes. Second's recorded
 
 ## Explicit cleanup
 
-Remove these four projects through the existing project removal UI. Wait for
+Remove these four run_definitions through the existing run_definition removal UI. Wait for
 removal to complete. Require the four Convex entries and their QHost schedules
 and vars_set/run_output rows to be absent. Run rows stay: they are history
 and have no delete route (run lifecycle contract). No offboard or AWS cleanup is
