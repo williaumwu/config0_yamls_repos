@@ -7,24 +7,24 @@ global:
 
 stacks:
   parent:
-    stack: "github::::williaumwu:::config0-e2e-authoring::park_project_trial:1"
+    stack: "github::::williaumwu:::config0-e2e-authoring::park_run_definition_trial:1"
     spec:
       schedule:
         archive:
           timeout: 600
     arguments:
       run_timeout: 900
-      project_wait_seconds: 300
-      project_adds:
-        - project_name: "park-trial-reject-d1797880992"
+      run_definition_wait_seconds: 300
+      run_definition_adds:
+        - run_definition_name: "park-trial-reject-d1797880992"
           kind: trial
-          family: "project-park-proof-d1797880992"
+          family: "run-definition-park-proof-d1797880992"
           remove: true
           sha256: "eef12d6f8fd3cb8c7e7f754c2189e017f1e83eda1d11920ec7421317ced778a1"
-        - project_name: "park-trial-accept-d1797880992"
+        - run_definition_name: "park-trial-accept-d1797880992"
           kind: trial
-          family: "project-park-proof-d1797880992"
+          family: "run-definition-park-proof-d1797880992"
           remove: true
           sha256: "5b99ab3aa27aa0939d9fa5a64281966926be8f29df39a39dcecaa6f88e65d7f9"
-      project_status: ["1a552a46ae823ebfca35cbec5f4591f428ce86f81db72f5afec41fa9961b5abe", "ceb7d061777ea7d7b0a3a7295cbd8fa6a372f97126c04d010ab6402a115da5c4"]
+      run_definition_status: ["1a552a46ae823ebfca35cbec5f4591f428ce86f81db72f5afec41fa9961b5abe", "ceb7d061777ea7d7b0a3a7295cbd8fa6a372f97126c04d010ab6402a115da5c4"]
       trial_yamls: ["Z2xvYmFsOgogIGFyZ3VtZW50czoKICAgIGF3c19kZWZhdWx0X3JlZ2lvbjogYXAtbm9ydGhlYXN0LTEKCnN0YWNrczoKICB0cmlhbDoKICAgIHN0YWNrOiAiZ2l0aHViOjo6OndpbGxpYXVtd3U6Ojpjb25maWcwLWUyZS1hdXRob3Jpbmc6OnBhcmtfdHJpYWw6MSIKICAgIHNwZWM6CiAgICAgIHNjaGVkdWxlOgogICAgICAgIGFyY2hpdmU6CiAgICAgICAgICB0aW1lb3V0OiAzNjAwCiAgICBhcmd1bWVudHM6CiAgICAgIGZpeHR1cmU6IHJlamVjdAo=", "Z2xvYmFsOgogIGFyZ3VtZW50czoKICAgIGF3c19kZWZhdWx0X3JlZ2lvbjogYXAtbm9ydGhlYXN0LTEKCnN0YWNrczoKICB0cmlhbDoKICAgIHN0YWNrOiAiZ2l0aHViOjo6OndpbGxpYXVtd3U6Ojpjb25maWcwLWUyZS1hdXRob3Jpbmc6OnBhcmtfdHJpYWw6MiIKICAgIHNwZWM6CiAgICAgIHNjaGVkdWxlOgogICAgICAgIGFyY2hpdmU6CiAgICAgICAgICB0aW1lb3V0OiAzNjAwCiAgICBhcmd1bWVudHM6CiAgICAgIGZpeHR1cmU6IGFjY2VwdAo="]

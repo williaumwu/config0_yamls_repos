@@ -4,15 +4,15 @@ global:
 
 stacks:
   trial:
-    stack: "github::::williaumwu:::config0-e2e-authoring::project_trial:1"
+    stack: "github::::williaumwu:::config0-e2e-authoring::run_definition_trial:1"
     arguments:
-      fixture: "accept"
+      fixture: "reject"
       scan_sources:
         - repo_owner: williaumwu
           repo_name: config0-e2e-authoring
-          repo_branch: project-orders-a
+          repo_branch: run-definition-orders-a
           commit_hash: "109344fbe187adff39cefc5810a1d0d90af1f3e9"
         - repo_owner: williaumwu
           repo_name: config0-e2e-authoring
-          repo_branch: project-orders-b
+          repo_branch: run-definition-orders-b
       second_commit: "2b735fdc102b0fc4fdbc68c361e5677034834910"

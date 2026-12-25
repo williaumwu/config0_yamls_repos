@@ -1,5 +1,5 @@
 # Phase 4 AI workflows acceptance, step 5: frozen AI clocks on every dispatch path.
-# root omits run_timeout (the scanned default of ai_clock_probe, 5400 at add-project);
+# root omits run_timeout (the scanned default of ai_clock_probe, 5400 at add-run-definition);
 # dependent sets 4200 and starts when root completes (completion-triggered dispatch);
 # the destroy path runs the default destroy stack on its declared run_timeout. The
 # acceptance reruns root, changes ai_clock_probe's default and rescans, reruns root

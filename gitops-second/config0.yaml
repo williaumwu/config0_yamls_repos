@@ -1,7 +1,7 @@
-# Story 12 A4 fixture: two plain-terraform stacks in one single-account project
+# Story 12 A4 fixture: two plain-terraform stacks in one single-account run_definition
 # pinned to the SECOND connected account. BOTH stacks carry
-# `connections: [{name: gitops-second}]` so the whole project runs as one
-# run in account 604227045267. The run, not the project, determines the AWS
+# `connections: [{name: gitops-second}]` so the whole run_definition runs as one
+# run in account 604227045267. The run, not the run_definition, determines the AWS
 # account (see run-lifecycle-contract). Launch after A3 extends the connection
 # to openci-tf.
 global:

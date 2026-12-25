@@ -1,4 +1,4 @@
-# Story 12 A4 fixture (hub-only variant): two plain-terraform stacks in one project, the second dependent on the first, BOTH in the hub account.
+# Story 12 A4 fixture (hub-only variant): two plain-terraform stacks in one run_definition, the second dependent on the first, BOTH in the hub account.
 global:
   arguments:
     aws_default_region: ap-northeast-1

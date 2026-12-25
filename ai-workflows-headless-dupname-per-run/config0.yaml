@@ -2,7 +2,7 @@
 # per-run server. Three submit calls in one run, one after another, to the server this run
 # creates; the third reuses the first call's name. The third call's finalize pass must
 # fail loud and leave the first call's agent_result row unchanged. The failed call fails
-# the job, so the removal does not run and the server stays for the user (Remove Project
+# the job, so the removal does not run and the server stays for the user (Remove Run Workflow
 # removes it). ai-workflows-headless-dupname is the same check on a card server.
 #
 # The server sits on the public subnet with the internet gateway (public_subnet), the

@@ -8,7 +8,7 @@
 # review_task_schema asks for at least one finding, none of them blank: a below-threshold review with no findings
 # ends the group at that attempt.
 # Attempts 1 and 2 hand the final judge's findings to the next brief. Attempt 3 closes the group failed, so the run ends
-# failed by design, and the server ai-<run id> stays until Remove Project.
+# failed by design, and the server ai-<run id> stays until Remove Run Workflow.
 # Cost bound: five model calls per attempt (work, three judges, final judge) x 3 attempts x max_budget_usd 1 = USD 15.
 
 global:
