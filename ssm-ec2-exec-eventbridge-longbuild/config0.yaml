@@ -85,6 +85,9 @@ stacks:
   # infra (terraform).
   ssm_v2_install:
     stack: config0-hub:::aws::ssm_ec2_exec_eventbridge_install
+    # For the bucket, the padded build of up to 2100 and the deploy. The
+    # stack's own sum of 2520 is for the ordinary build.
+    run_timeout: 3900
     labels:
       - general
       - infrastructure
