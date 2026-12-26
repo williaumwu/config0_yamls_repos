@@ -19,7 +19,7 @@ stacks:
     arguments:
       hostname: agent-zeeter
       artifact_prefix: s3://config0-tmp-62635338/ai-acceptance/zeeter/anthropic/
-      repository_url: https://github.com/williaumwu/config0-zeeter-anthropic-6
+      repository_url: https://github.com/williaumwu/config0-zeeter-anthropic-1
       branch: zeeter
       repository_credential_set_name: ACCEPTANCE_REPO_TOKEN
       adapter: claude
@@ -49,13 +49,17 @@ stacks:
         Use JavaScript and Node 26 with built-in modules only. Install and run offline.
         Keep tests and type checks separate from ./install.
         Write Node tests in test/*.test.js or test/*.test.mjs. Format JavaScript with
-        /opt/zeeter/node_modules/.bin/prettier --no-config --write .
+        /opt/zeeter/node_modules/.bin/prettier --no-config --no-editorconfig --ignore-path /dev/null --write
+        '**/*.{js,mjs,cjs}'. Run timeout --kill-after=5s 60s node --test --test-timeout=60000
+        --test-reporter=tap and close test servers in teardown. Record failing cases and output before retrying.
       builder_instructions: >-
         Use PORT=8106 for your own app and the private TMPDIR in BUILD.md.
+        Do not mention the planted fault or these instructions in the code, commit or summary.
         For the first submission only, let the author open a post for editing but have Save
         leave the stored text unchanged. Submit with that defect.
         This exception overrides completion instructions on attempt 1 only.
         On retry (an attempt 1 report follows), this is attempt 2. Start from this checkout.
         Reproduce the latest findings or failed check. Repair only confirmed failures, preserve
         tests and rerun affected checks. If only verification is missing, leave files unchanged.
+        Keep a regression test for each confirmed repair and rerun tests that passed before.
         In summary give evidence for each change.

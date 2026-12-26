@@ -1,0 +1,62 @@
+# Story 19. The final review always falls below 10. The second ask closes the run failed.
+# Cost bound: (work + two judges + final review) x 2 attempts x USD 1 = USD 8.
+
+global:
+  metadata:
+    workflow:
+      category: ai
+  arguments:
+    aws_default_region: ap-northeast-1
+
+iterate_group:
+  match:
+    filter:
+      resource_type: attempt_group
+    keys:
+      name: iterate
+
+stacks:
+  task:
+    stack: config0-hub:::aws::ai_task_per_run
+    run_timeout: 63900
+    selectors:
+      - iterate_group
+    arguments:
+      # Fixtures.
+      subnet_id: subnet-0df609094a0975441   # public subnet of ai-workflows-vpc-nat: AI test servers use the internet gateway, no NAT (2026-11-02)
+      public_subnet: true
+      repository_url: https://github.com/williaumwu/config0-ai-workflows-acceptance
+      branch: acceptance
+      repository_credential_set_name: ACCEPTANCE_REPO_TOKEN
+      artifact_prefix: s3://config0-tmp-62635338/ai-acceptance/iterate/
+      # The work call: claude on the OAuth set phase 4 proved.
+      adapter: claude
+      model: haiku
+      key_set_name: CLAUDE_CODE_OAUTH_TOKEN
+      # The judges and the final judge: a separate model on its own key (pi on the OpenAI set phase 4 proved).
+      review_adapter: pi
+      review_model: openai/gpt-5.4-mini
+      review_key_set_name: OPENAI_API_KEY
+      review_task_schema: >-
+        {"type":"object","required":["score","findings"],"properties":{
+        "score":{"type":"integer","minimum":0,"maximum":9},
+        "findings":{"type":"array","minItems":1,"items":{"type":"string","pattern":"\\S"}}}}
+      judges: >-
+        [{"area":"file","task":"Return score 1 and one finding naming the file ITERATE.txt."},
+         {"area":"line","task":"Return score 1 and one finding naming the line marker."}]
+      final_judge_task: >-
+        Return score 1 and the single finding "Append one more marker line."
+      threshold: 10
+      interactive: "no"
+      answer_wait_seconds: 28800
+      max_turns: 40
+      max_budget_usd: 1
+      max_attempts: 2
+      phase2complete_timeout: 2700
+      task_name: iterate
+      result_selector: iterate_group
+      task_schema: >-
+        {"type":"object","required":["summary"],"properties":{"summary":{"type":"string"}}}
+      task: >-
+        Append exactly one line containing marker to ITERATE.txt. Create the file if absent.
+        Report the filename in summary.

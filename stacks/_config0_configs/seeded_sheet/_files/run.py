@@ -1,4 +1,4 @@
-"""Run the paired spreadsheet task, then check the accepted commit even after a score of ten."""
+"""Run the seeded spreadsheet task, then check the accepted commit even after a score of ten."""
 
 import json
 

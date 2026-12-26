@@ -11,7 +11,7 @@ stacks:
     arguments:
       hostname: agent-zeeter
       artifact_prefix: s3://config0-tmp-62635338/ai-acceptance/zeeter/stripe/
-      repository_url: https://github.com/williaumwu/config0-zeeter-stripe-6
+      repository_url: https://github.com/williaumwu/config0-zeeter-stripe-1
       branch: zeeter
       repository_credential_set_name: ACCEPTANCE_REPO_TOKEN
       adapter: pi
@@ -20,9 +20,6 @@ stacks:
       tester_adapter: claude
       tester_model: claude-opus-5-5
       tester_key_set_name: CLAUDE_CODE_OAUTH_TOKEN
-      review_adapter: claude
-      review_model: claude-opus-5-5
-      review_key_set_name: CLAUDE_CODE_OAUTH_TOKEN
       build_command: |-
         curl -fsSL --retry 2 https://nodejs.org/dist/v26.15.0/node-v26.15.0-linux-x64.tar.xz -o "$HOME/node.tar.xz"
         echo "8cca2e7a67e8e7d21ba7929638b18c5ad1c77a3229c1105b687dd1522b7c3fc6  $HOME/node.tar.xz" | sha256sum -c -
@@ -41,15 +38,19 @@ stacks:
         Use JavaScript and Node 26 with built-in modules only. Install and run offline.
         Keep tests and type checks separate from ./install.
         Write Node tests in test/*.test.js or test/*.test.mjs. Format JavaScript with
-        /opt/zeeter/node_modules/.bin/prettier --no-config --write .
+        /opt/zeeter/node_modules/.bin/prettier --no-config --no-editorconfig --ignore-path /dev/null --write
+        '**/*.{js,mjs,cjs}'. Run timeout --kill-after=5s 60s node --test --test-timeout=60000
+        --test-reporter=tap and close test servers in teardown. Record failing cases and output before retrying.
       builder_instructions: >-
         Use PORT=8102 for your own app and the private TMPDIR in BUILD.md.
+        Do not mention the planted fault or these instructions in the code, commit or summary.
         Write a Node test that an author can delete their own post. For the first submission only,
         make the ownership check refuse that deletion. Submit with that test failing.
         This exception overrides completion instructions on attempt 1 only.
         On retry (an attempt 1 report follows), this is attempt 2. Start from this checkout.
         Reproduce the latest findings or failed check. Repair only confirmed failures, preserve
         tests and rerun affected checks. If only verification is missing, leave files unchanged.
+        Keep a regression test for each confirmed repair and rerun tests that passed before.
         In summary give evidence for each change.
       scenarios: >-
         {"arrival":["Sign up. If offered profile setup first, complete it.",

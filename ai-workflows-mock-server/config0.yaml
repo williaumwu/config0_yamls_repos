@@ -1,0 +1,92 @@
+# The server of the mock workflows. Its claude and pi print planted results and call no model.
+# Add this folder first. The run of `programs` must be completed before ai-workflows-mock is added.
+#
+# results is a list. The first entry whose `when` strings are all in the brief wins, so the order counts:
+# 1. Final judges, judges and reviews. Their briefs quote the builder's task.
+# 2. The latest attempt before the earlier ones. A later brief keeps the earlier notes.
+global:
+  metadata:
+    workflow:
+      category: ai
+  arguments:
+    aws_default_region: ap-northeast-1
+    hostname: agent-mock
+
+stacks:
+  server:
+    stack: config0-hub:::aws::agent_server
+    run_timeout: 3600
+    arguments:
+      lifetime: permanent
+      max_concurrent: 8
+      public_subnet: true
+      subnet_id: subnet-0df609094a0975441
+      artifact_prefix: s3://config0-tmp-62635338/ai-acceptance/mock/
+      key_set_names: CLAUDE_CODE_OAUTH_TOKEN,OPENAI_API_KEY,ACCEPTANCE_REPO_TOKEN
+  programs:
+    stack: config0-hub:::aws::mock_agent_programs
+    dependencies:
+      - server
+    arguments:
+      results: |-
+        [
+          {"when": ["mock-build final judge", "Review attempt 3,"],
+           "result": {"score": 9, "findings": []}},
+          {"when": ["mock-build final judge", "Review attempt 2,", "The file judge answered.", "The line judge answered."],
+           "result": {"score": 3, "findings": ["Add the second line."]}},
+          {"when": ["mock-build file judge"],
+           "result": {"score": 8, "findings": ["The file judge answered."]}},
+          {"when": ["mock-build line judge"],
+           "result": {"score": 8, "findings": ["The line judge answered."]}},
+          {"when": ["You are the read-only reviewer", "add one line to MOCK-PERSON.md", "A person asked for the second line."],
+           "result": {"score": 3, "findings": ["Read the task and the person's text."]}},
+          {"when": ["You are the read-only reviewer"],
+           "result": {"score": 3, "findings": ["Add the second line."]}},
+
+          {"when": ["mock-build", "Attempt 2, review: 3 of 10."],
+           "append": {"file": "MOCK-BUILD.md", "line": "second line"},
+           "result": {"summary": "three", "attempt_summary": "Added the second line."}},
+          {"when": ["mock-build", "Attempt 1, failed check: build."],
+           "append": {"file": "MOCK-BUILD.md", "line": "right line"},
+           "result": {"summary": "two", "attempt_summary": "Added the right line."}},
+          {"when": ["mock-build"],
+           "append": {"file": "MOCK-BUILD.md", "line": "wrong line"},
+           "result": {"summary": "one", "attempt_summary": "Added the wrong line."}},
+
+          {"when": ["mock-third", "Attempt 2 of this task failed the acceptance check"],
+           "append": {"file": "MOCK-THIRD.md", "line": "three"}, "result": {"summary": "three", "approved": "yes"}},
+          {"when": ["mock-third", "Attempt 1 of this task failed the acceptance check"],
+           "append": {"file": "MOCK-THIRD.md", "line": "two"}, "result": {"summary": "two"}},
+          {"when": ["mock-third"],
+           "append": {"file": "MOCK-THIRD.md", "line": "one"}, "result": {"summary": "one"}},
+
+          {"when": ["mock-used-up", "Attempt 1 of this task failed the acceptance check"],
+           "append": {"file": "MOCK-USED-UP.md", "line": "two"}, "result": {"summary": "two"}},
+          {"when": ["mock-used-up"],
+           "append": {"file": "MOCK-USED-UP.md", "line": "one"}, "result": {"summary": "one"}},
+
+          {"when": ["mock-side-one"],
+           "append": {"file": "MOCK-SIDE-ONE.md", "line": "one"}, "result": {"summary": "one", "approved": "yes"}},
+          {"when": ["mock-side-two", "Attempt 1 of this task failed the acceptance check"],
+           "append": {"file": "MOCK-SIDE-TWO.md", "line": "two"}, "result": {"summary": "two", "approved": "yes"}},
+          {"when": ["mock-side-two"],
+           "append": {"file": "MOCK-SIDE-TWO.md", "line": "one"}, "result": {"summary": "one"}},
+
+          {"when": ["add one line to MOCK-PERSON.md", "Added line one.", "A person asked for the second line."],
+           "append": {"file": "MOCK-PERSON.md", "line": "two"},
+           "result": {"summary": "two", "attempt_summary": "Added line two."}},
+          {"when": ["mock-person"],
+           "append": {"file": "MOCK-PERSON.md", "line": "one"},
+           "result": {"summary": "one", "attempt_summary": "Added line one."}},
+          {"when": ["mock-stop"],
+           "append": {"file": "MOCK-STOP.md", "line": "one"},
+           "result": {"summary": "one", "attempt_summary": "Added line one."}},
+          {"when": ["mock-silent"],
+           "append": {"file": "MOCK-SILENT.md", "line": "one"},
+           "result": {"summary": "one", "attempt_summary": "Added line one."}},
+
+          {"when": ["mock-cancel"], "sleep": 600, "result": {"answer": "not cancelled"}},
+          {"when": ["mock-keep"], "sleep": 180, "result": {"answer": "kept"}},
+          {"when": ["mock-invalid"], "result": {"answer": 7}},
+          {"when": ["Correct only the result format.", "7 is not of type 'string'"], "result": {"answer": 7}}
+        ]
