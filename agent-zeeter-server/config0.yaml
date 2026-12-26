@@ -9,6 +9,7 @@ global:
 stacks:
   server:
     stack: config0-hub:::aws::agent_server
+    run_timeout: 3600
     arguments:
       hostname: agent-zeeter
       lifetime: permanent
@@ -18,4 +19,3 @@ stacks:
       subnet_id: subnet-0df609094a0975441
       artifact_prefix: s3://config0-tmp-62635338/ai-acceptance/zeeter/
       key_set_names: CLAUDE_CODE_OAUTH_TOKEN,ANTHROPIC_API_KEY,OPENAI_API_KEY,ACCEPTANCE_REPO_TOKEN
-      run_timeout: 3600

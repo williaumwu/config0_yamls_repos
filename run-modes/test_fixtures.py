@@ -15,9 +15,9 @@ for package in sorted((CODE / "src/packages").iterdir(), reverse=True):
         sys.path.insert(0, str(source if source.is_dir() else package))
 sys.path.insert(0, str(CODE / "src/services/aws/config0-saas-api"))
 
-from config0_saas_api.projectlib.execution.runner import execute_stack_schedule  # noqa: E402
-from config0_saas_api.projectlib.models.schedule_rows import born_retries_by_job  # noqa: E402
-from config0_saas_api.projectlib.yaml_parser_v2 import parse_config0_yaml_from_file  # noqa: E402
+from config0_saas_api.run_definition_lib.execution.runner import execute_stack_schedule  # noqa: E402
+from config0_saas_api.run_definition_lib.models.schedule_rows import born_retries_by_job  # noqa: E402
+from config0_saas_api.run_definition_lib.yaml_parser_v2 import parse_config0_yaml_from_file  # noqa: E402
 from scan_stacks.stack_parser import introspect_stack  # noqa: E402
 
 RUN_PY = ROOT / "stacks/_config0_configs/run_modes_test/_files/run.py"
@@ -45,7 +45,7 @@ class TestRunModeFixtures(unittest.TestCase):
             {"produce": 1, "consume": 0, "handle_failure": 0},
         )
         for row in captured["schedules"]:
-            self.assertEqual(row["archive"], {"timeout": 180, "timewait": 1})
+            self.assertEqual(row["archive"], {"run_timeout": 180, "timewait": 1})
 
     def test_v2_scenarios(self) -> None:
         expected = {

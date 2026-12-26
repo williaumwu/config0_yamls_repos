@@ -53,7 +53,6 @@ stacks:
       max_turns: 6
       max_budget_usd: 0.5
       phase2complete_timeout: 1800
-      run_timeout: 7200
       task: >-
         Read src/greeting.py. Do not change any file. Report the name of the
         function it defines and the exact string that function returns for the
@@ -67,8 +66,3 @@ stacks:
         "key_set_name": "CLAUDE_CODE_OAUTH_TOKEN", "result_selector": "claude_row_a"},
         {"call_name": "pi-rows-b", "adapter": "pi", "model": "openai/gpt-5.4-mini",
         "key_set_name": "OPENAI_API_KEY", "result_selector": "pi_row_b"}]
-    spec:
-      schedule:
-        # the server, two parked calls (one slot each in turn), two reads, the removal.
-        archive:
-          timeout: 6000

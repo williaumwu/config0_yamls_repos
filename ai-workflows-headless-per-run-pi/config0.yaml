@@ -39,13 +39,9 @@ global:
 stacks:
   pi:
     stack: config0-hub:::aws::agent_submit_per_run
+    run_timeout: 6600
     arguments:
       call_name: pi-greeting
       adapter: pi
       model: openai/gpt-5.4-mini
       key_set_name: OPENAI_API_KEY
-      run_timeout: 6600
-    spec:
-      schedule:
-        archive:
-          timeout: 4800

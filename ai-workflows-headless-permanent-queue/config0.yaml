@@ -46,6 +46,7 @@ selectors:
 stacks:
   perm:
     stack: williaumwu:::config0_yamls_repos::ai_submit_check
+    run_timeout: 5400
     selectors:
       - permq_1
       - permq_2
@@ -61,7 +62,6 @@ stacks:
       max_turns: 6
       max_budget_usd: 0.5
       phase2complete_timeout: 1800
-      run_timeout: 5400
       task: >-
         Read src/greeting.py. Do not change any file. Report the name of the
         function it defines and the exact string that function returns for the
@@ -74,7 +74,3 @@ stacks:
         [{"call_name": "permq-call-1", "adapter": "pi", "model": "openai/gpt-5.4-mini", "key_set_name": "OPENAI_API_KEY", "result_selector": "permq_1", "task": "First use your bash tool to run exactly `sleep 150` and wait for it to finish. Then read src/greeting.py, do not change any file, and report the name of the function it defines and the exact string that function returns for the name \"Config0\"."},
         {"call_name": "permq-call-2", "adapter": "pi", "model": "openai/gpt-5.4-mini", "key_set_name": "OPENAI_API_KEY", "result_selector": "permq_2", "task": "First use your bash tool to run exactly `sleep 150` and wait for it to finish. Then read src/greeting.py, do not change any file, and report the name of the function it defines and the exact string that function returns for the name \"Config0\"."},
         {"call_name": "permq-call-3", "adapter": "pi", "model": "openai/gpt-5.4-mini", "key_set_name": "OPENAI_API_KEY", "result_selector": "permq_3", "task": "First use your bash tool to run exactly `sleep 150` and wait for it to finish. Then read src/greeting.py, do not change any file, and report the name of the function it defines and the exact string that function returns for the name \"Config0\"."}]
-    spec:
-      schedule:
-        archive:
-          timeout: 4800

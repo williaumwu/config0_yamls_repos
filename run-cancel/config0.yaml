@@ -51,7 +51,6 @@ stacks:
       max_budget_usd: 1
       max_attempts: 2
       phase2complete_timeout: 900
-      run_timeout: 7200
       task_name: cancel
       result_selector: cancel_group
       task_schema: >-
@@ -60,17 +59,12 @@ stacks:
         "additionalProperties": false}
       task: >-
         First append the line "changed before the run was cancelled" to NOTES.md at the repository root, creating the file if it is absent. Then use your bash tool to run exactly `sleep 300` and wait for it to finish. Change no other file. Then, in the task result, set summary to one sentence on what you changed.
-    spec:
-      schedule:
-        # 2 x (900 s park + 600 s margin + 600 s evaluation) + the server, the queued orders and the removal.
-        archive:
-          timeout: 6600
 
   # Must not run after a Cancel of work.
   after:
     stack: williaumwu:::config0_yamls_repos::ai_clock_probe
+    run_timeout: 3600
     dependencies:
       - work
     arguments:
       label: after work
-      run_timeout: 3600

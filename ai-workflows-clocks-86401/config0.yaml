@@ -11,6 +11,6 @@ global:
 stacks:
   toolong:
     stack: williaumwu:::config0_yamls_repos::ai_clock_probe
+    run_timeout: 86401
     arguments:
       label: toolong
-      run_timeout: 86401

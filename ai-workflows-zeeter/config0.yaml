@@ -16,6 +16,7 @@ zeeter_group:
 stacks:
   task:
     stack: config0-hub:::aws::ai_task
+    run_timeout: 54000
     selectors: [zeeter_group]
     arguments:
       hostname: agent-zeeter
@@ -55,8 +56,3 @@ stacks:
       max_turns: 160
       max_budget_usd: 6.5
       phase2complete_timeout: 3600
-      run_timeout: 54000
-    spec:
-      schedule:
-        archive:
-          timeout: 54000

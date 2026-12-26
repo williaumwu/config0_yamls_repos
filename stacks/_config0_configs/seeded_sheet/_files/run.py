@@ -5,6 +5,8 @@ import json
 
 def run(stackargs):
     stack = newStack(stackargs)
+    # 3 x (6 calls x (2700 + 600 margin + 600 evaluation) + 1800 answer) = 75600 s, then the server.
+    stack.archive.run_timeout = 86400
     stack.parse.add_required(key="aws_default_region", types="str", tags="per_run")
     stack.parse.add_required(key="subnet_id", types="str", tags="per_run")
     stack.parse.add_required(key="public_subnet", types="bool", tags="per_run")
@@ -27,7 +29,6 @@ def run(stackargs):
     stack.parse.add_required(key="max_turns", types="int", tags="per_run")
     stack.parse.add_required(key="max_budget_usd", types="float", tags="per_run")
     stack.parse.add_required(key="phase2complete_timeout", types="int", tags="per_run")
-    stack.parse.add_required(key="run_timeout", types="int", tags="per_run")
     stack.parse.add_required(key="task_schema", types="str", tags="per_run")
     stack.parse.add_required(key="task", types="str", tags="per_run")
     stack.parse.add_required(key="judges", types="str", tags="per_run")

@@ -60,7 +60,6 @@ stacks:
       max_budget_usd: 1
       max_attempts: 2
       phase2complete_timeout: 900
-      run_timeout: 7200
       task_schema: >-
         {"type": "object", "required": ["summary", "attempt_marker"],
         "properties": {"summary": {"type": "string"}, "attempt_marker": {"enum": ["first", "retry"]}},
@@ -71,8 +70,3 @@ stacks:
         {"name": "notes", "result_selector": "notes_group",
         "acceptance_schema": {"type": "object", "required": ["attempt_marker"], "properties": {"attempt_marker": {"const": "retry"}}},
         "task": "Append the line \"checked by an attempt group\" to NOTES.md at the repository root, creating the file if it is absent. In the task result, set summary to one sentence on what you changed. Set attempt_marker to \"first\", unless this brief says an earlier attempt failed a check; then set it to \"retry\"."}]
-    spec:
-      schedule:
-        # 2 x (900 s park + 600 s evaluation) per chain, side by side, + the server and its removal.
-        archive:
-          timeout: 5400

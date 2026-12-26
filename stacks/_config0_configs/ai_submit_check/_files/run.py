@@ -39,6 +39,7 @@ CALL_OPTIONAL = {"task"}
 def run(stackargs):
 
     stack = newStack(stackargs)
+    stack.archive.run_timeout = 7200
 
     stack.parse.add_required(key="subnet_id", types="str")
     stack.parse.add_required(key="aws_default_region", types="str")
@@ -53,7 +54,6 @@ def run(stackargs):
     stack.parse.add_required(key="max_budget_usd", types="float")
     stack.parse.add_required(key="artifact_prefix", types="str")
     stack.parse.add_optional(key="phase2complete_timeout", default=1800, types="int")
-    stack.parse.add_optional(key="run_timeout", default=7200, types="int")
     stack.parse.add_optional(key="max_concurrent", types="int")
     stack.parse.add_optional(key="parallel_submits", default=False, types="bool")
     stack.parse.add_optional(key="hostname", types="str")

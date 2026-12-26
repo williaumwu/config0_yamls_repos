@@ -41,7 +41,6 @@ stacks:
       max_turns: 40
       max_budget_usd: 1
       phase2complete_timeout: 2700
-      run_timeout: 86400
       task_schema: >-
         {"type":"object","required":["summary","findings_addressed"],"properties":{
         "summary":{"type":"string"},"findings_addressed":{"type":"array","items":{"type":"string"}}},
@@ -83,8 +82,3 @@ stacks:
         Pass at 10 with findings [] only when all required checks passed and all four areas are clear.
         For every finding give the violated rule, reproducible evidence with expected and actual
         behaviour or a call site, and a way to verify the repair. Drop praise and unsupported advice.
-    spec:
-      schedule:
-        archive:
-          # 3 x (6 calls x (2700 + 600 margin + 600 evaluation) + 1800 answer) = 75600 s.
-          timeout: 86400

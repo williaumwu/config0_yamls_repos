@@ -97,6 +97,7 @@ def _insert_codebuild(stack):
 def run(stackargs):
 
     stack = newStack(stackargs)
+    stack.archive.run_timeout = 7200
 
     # The server.
     stack.parse.add_required(key="subnet_id", types="str")
@@ -122,7 +123,6 @@ def run(stackargs):
     stack.parse.add_required(key="max_budget_usd", types="float")
     stack.parse.add_required(key="artifact_prefix", types="str")
     stack.parse.add_optional(key="phase2complete_timeout", default=900, types="int")
-    stack.parse.add_optional(key="run_timeout", default=7200, types="int")
 
     stack.add_execgroup("williaumwu:::config0_yamls_repos::run_cancel_check", "tf_execgroup")
     stack.add_execgroup("williaumwu:::config0_yamls_repos::run_cancel_check_build", "build_execgroup")
