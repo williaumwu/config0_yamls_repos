@@ -1,0 +1,100 @@
+#!/usr/bin/env python3
+"""Read the committed source on the per-run server. Never execute repository code."""
+
+import inspect
+import os
+import shlex
+import time
+
+
+def check(folder, stage, head, plant):
+    import re
+    import subprocess
+
+    def git(*args):
+        return subprocess.check_output(["git", *args], cwd=folder).decode()
+
+    if git("rev-parse", "HEAD").strip() != head:
+        raise ValueError("Branch moved before the check")
+    if stage == "repair":
+        if git("show", "-s", "--format=%P", head).strip() != plant:
+            raise ValueError("Repair must be a direct child of the planted commit")
+        if git("diff", "--name-only", plant, head) != "day2/main.tf\n":
+            raise ValueError("Repair must change only day2/main.tf")
+    elif stage != "plant" or head != plant:
+        raise ValueError("Expected the planted commit")
+    source = git("show", "HEAD:day2/main.tf")
+    match = re.fullmatch(r'variable "message" \{ default = "ready" \}\noutput "message" \{ value = var\.(\w+) \}\n',
+                         source)
+    if not match:
+        raise ValueError("Unexpected Terraform fixture")
+    reference = match.group(1)
+    if reference != "message":
+        if reference == "mesage" and stage == "plant":
+            return "failed: reference to undeclared input variable mesage"
+        raise ValueError("Reference to undeclared input variable")
+    if stage == "plant":
+        raise ValueError("Planted input already passes")
+    return "passed: reference resolves to message"
+
+
+def server(parameter, branch, stage, head, plant):
+    from base64 import b64decode, b64encode
+    import json
+    import subprocess
+    import tempfile
+
+    import boto3
+
+    value = boto3.client("ssm", region_name="ap-northeast-1").get_parameter(Name=parameter, WithDecryption=True)
+    pairs = json.loads(b64decode(value["Parameter"]["Value"]))
+    auth = b64encode(b"x-access-token:" + b64decode(pairs["ACCEPTANCE_REPO_TOKEN"])).decode()
+    with tempfile.TemporaryDirectory() as folder:
+        subprocess.run(["git", "clone", "--quiet", "--bare", "--depth=2", "--single-branch", "--branch", branch,
+                        "--no-tags", "--", "https://github.com/williaumwu/config0-ai-workflows-acceptance", folder],
+                       check=True, env={"GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": "http.https://github.com/.extraheader",
+                                        "GIT_CONFIG_VALUE_0": "Authorization: Basic " + auth})
+        print(head, check(folder, stage, head, plant))
+
+
+def run():
+    import boto3
+
+    env = os.environ
+    instance = env["AI_INSTANCE"]
+    ssm = boto3.client("ssm", region_name="ap-northeast-1",
+                       aws_access_key_id=env["CONFIG0_TARGET_AWS_ACCESS_KEY_ID"],
+                       aws_secret_access_key=env["CONFIG0_TARGET_AWS_SECRET_ACCESS_KEY"],
+                       aws_session_token=env["CONFIG0_TARGET_AWS_SESSION_TOKEN"])
+    deadline = time.monotonic() + 480
+    while time.monotonic() < deadline:
+        rows = ssm.describe_instance_information(
+            Filters=[{"Key": "InstanceIds", "Values": [instance]}])["InstanceInformationList"]
+        if rows and rows[0]["PingStatus"] == "Online":
+            break
+        time.sleep(5)
+    else:
+        raise TimeoutError(f"{instance} did not register with SSM")
+
+    parameter = f"/config0/{env['CONFIG0_OWNER_ID']}/inputvars/ACCEPTANCE_REPO_TOKEN"
+    args = (parameter, env["AI_BRANCH"], env["AI_STAGE"], env["AI_HEAD"], env["AI_PLANT"])
+    program = inspect.getsource(check) + inspect.getsource(server) + f"\nserver(*{args!r})"
+    command = ("set -eu\nuntil systemctl is-active --quiet config0-agent-runner.service; do sleep 3; done\n"
+               "/opt/config0-agent-runner/venv/bin/python -I -c " + shlex.quote(program))
+    response = ssm.send_command(InstanceIds=[instance], DocumentName="AWS-RunShellScript",
+                                Parameters={"commands": [command], "executionTimeout": ["360"]})
+    command_id = response["Command"]["CommandId"]
+    while time.monotonic() < deadline:
+        rows = ssm.list_command_invocations(CommandId=command_id, InstanceId=instance,
+                                             Details=True)["CommandInvocations"]
+        if rows and rows[0]["Status"] == "Success":
+            print(instance, command_id, rows[0]["CommandPlugins"][0]["Output"])
+            return
+        if rows and rows[0]["Status"] not in ("Pending", "InProgress", "Delayed"):
+            raise RuntimeError(f"SSM {command_id}: {rows[0]['Status']}")
+        time.sleep(3)
+    raise TimeoutError(f"SSM {command_id} did not finish")
+
+
+if __name__ == "__main__":
+    run()

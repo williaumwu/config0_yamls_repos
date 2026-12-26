@@ -1,0 +1,22 @@
+global:
+  metadata:
+    workflow:
+      category: ai
+  arguments:
+    aws_default_region: ap-northeast-1
+
+stacks:
+  core:
+    stack: williaumwu:::config0-e2e-authoring::core_stacks_check
+    run_timeout: 7200
+    arguments:
+      service: orders
+      hostname: agent-core
+      adapter: claude
+      model: claude-haiku-5-5
+      key_set_name: CLAUDE_CODE_OAUTH_TOKEN
+      max_turns: 10
+      max_budget_usd: 1
+      artifact_prefix: s3://REPLACE_WITH_THE_HUB_TMP_BUCKET/core-stacks/
+      repository_url: https://github.com/williaumwu/config0-ai-workflows-acceptance
+      repository_credential_set_name: ACCEPTANCE_REPO_TOKEN

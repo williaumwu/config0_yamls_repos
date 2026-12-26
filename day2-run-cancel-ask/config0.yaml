@@ -1,0 +1,47 @@
+global:
+  metadata:
+    workflow:
+      category: ai
+  arguments:
+    aws_default_region: ap-northeast-1
+cancel_ask_group:
+  match:
+    filter:
+      resource_type: attempt_group
+    keys:
+      name: cancel-ask
+stacks:
+  task:
+    stack: williaumwu:::config0_yamls_repos::day2_ai_task_per_run
+    run_timeout: 14400
+    selectors:
+    - cancel_ask_group
+    arguments:
+      subnet_id: subnet-0df609094a0975441
+      public_subnet: true
+      repository_url: https://github.com/williaumwu/config0-ai-workflows-acceptance
+      branch: acceptance
+      repository_credential_set_name: ACCEPTANCE_REPO_TOKEN
+      artifact_prefix: s3://config0-tmp-62635338/ai-acceptance/run-cancel-ask/
+      adapter: claude
+      model: haiku
+      key_set_name: CLAUDE_CODE_OAUTH_TOKEN
+      review_adapter: pi
+      review_model: openai/gpt-5.4-mini
+      review_key_set_name: OPENAI_API_KEY
+      review_task_schema: '{"type": "object", "required": ["score", "findings"], "properties":
+        {"score": {"type": "integer", "minimum": 0, "maximum": 3}, "findings": {"type":
+        "array", "minItems": 1, "items": {"type": "string"}}}}'
+      threshold: 7
+      interactive: 'yes'
+      answer_wait_seconds: 1800
+      max_turns: 20
+      max_budget_usd: 1
+      max_attempts: 2
+      phase2complete_timeout: 600
+      task_name: cancel-ask
+      result_selector: cancel_ask_group
+      task_schema: '{"type": "object", "required": ["summary", "attempt_marker"],
+        "properties": {"summary": {"type": "string"}, "attempt_marker": {"enum": ["first",
+        "retry"]}}, "additionalProperties": false}'
+      task: day2 ask

@@ -1,0 +1,7 @@
+- name: Verify the Docker daemon on the SSM host
+  hosts: localhost
+  gather_facts: false
+  tasks:
+    - name: Query the local Docker daemon
+      ansible.builtin.command: docker info
+      changed_when: false

@@ -1,0 +1,27 @@
+global:
+  arguments:
+    aws_default_region: ap-northeast-1
+
+labels:
+  general:
+    environment: dev
+    purpose: day2-host
+
+selectors:
+  network_vars:
+    match:
+      filter:
+        resource_type: vars_set
+      labels:
+        environment: dev
+        purpose: eval-config0
+
+stacks:
+  mixed:
+    stack: williaumwu:::config0_yamls_repos::day2_host
+    labels: [general]
+    selectors: [network_vars]
+    arguments:
+      vpc_id: selector:::network_vars::vpc_id
+      hostname: ssm-host-docker-01
+      install_name: ap-northeast-1

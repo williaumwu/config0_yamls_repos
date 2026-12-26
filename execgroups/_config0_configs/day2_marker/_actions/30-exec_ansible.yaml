@@ -1,0 +1,2 @@
+scripts:
+- config0-hub:::ansible::resource_wrapper

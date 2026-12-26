@@ -1,0 +1,135 @@
+#!/usr/bin/env python3
+"""Story 19. Use the same target session and SSM document as ai-code-check."""
+
+import inspect
+import os
+import shlex
+import time
+
+
+def program():
+    import json
+    from pathlib import Path
+    import subprocess
+    import sys
+    import uuid
+
+    def emit(kind, **fields):
+        print(json.dumps({"type": kind, **fields}), flush=True)
+
+    def append(file, line):
+        with Path(file).open("a") as output:
+            output.write(line + "\n")
+
+    def work(prompt):
+        if "day2 ask" in prompt:
+            append("NOTES.md", "checked with a review")
+            return {"summary": "Added the note", "attempt_marker": "first",
+                    "attempt_summary": "Added a line to NOTES.md."}
+        if "day2 work exhaust" in prompt:
+            retry = "attempt 2 of 2" in prompt
+            note = "Append one more marker line."
+            if retry and (note not in prompt or
+                          Path("ITERATE.txt").read_text().splitlines() != ["marker"]):
+                raise ValueError("Missing first commit or retry instructions")
+            append("ITERATE.txt", "marker")
+            summary = "Added the second marker" if retry else "Added the first marker"
+            return {"summary": summary, "attempt_summary": f"{summary}."}
+        raise ValueError("Unknown work instruction")
+
+    def answer(prompt):
+        if "day2 invalid" in prompt or prompt.startswith("Correct only the result format. Validation error:"):
+            return {"answer": 7}
+        if "day2 cancel" in prompt:
+            append("NOTES.md", "changed before the run was cancelled")
+            subprocess.run(["sleep", "300"], check=True)
+            return {"summary": "Added the note"}
+        if "day2 ask" in prompt and "Builder task:" in prompt:
+            return {"score": 3, "findings": ["Also append the line second pass to NOTES.md"]}
+        if "day2 work exhaust" in prompt:
+            if "day2 final" in prompt:
+                if "The judges' verdicts for this attempt, by area:" not in prompt:
+                    raise ValueError("Missing judge verdicts")
+            elif "day2 file" not in prompt and "day2 line" not in prompt:
+                raise ValueError("Missing judge instruction")
+            return {"score": 1, "findings": ["Append one more marker line."]}
+        for seconds in (180, 240, 300, 1000):
+            if f"day2 sleep {seconds}" in prompt:
+                subprocess.run(["sleep", str(seconds)], check=True)
+                return {"function_name": "greet", "greeting": "Hello, Config0!"}
+        raise ValueError("Unknown day-two instruction")
+
+    if sys.argv[1:] == ["--version"]:
+        print("day2-fixture-1")
+    elif Path(sys.argv[0]).name == "claude":
+        session = str(uuid.uuid4())
+        emit("system", subtype="init", session_id=session)
+        for line in sys.stdin:
+            result = work(json.loads(line)["message"]["content"])
+            emit("result", subtype="success", session_id=session, total_cost_usd=0,
+                 structured_output=result, result=json.dumps(result))
+    else:
+        prompt = sys.stdin.read()
+        emit("session", version=3, id=sys.argv[sys.argv.index("--session-id") + 1])
+        emit("turn_start")
+        result = answer(prompt)
+        emit("turn_end", message={"role": "assistant", "stopReason": "stop",
+                                  "content": [{"type": "text", "text": json.dumps(result)}],
+                                  "usage": {"cost": {"total": 0}}})
+        emit("agent_end")
+        emit("agent_settled")
+
+
+def source():
+    return "#!/usr/bin/python3\n" + inspect.getsource(program) + "\nprogram()\n"
+
+
+def install():
+    import boto3
+
+    env = os.environ
+    instance = env["AI_INSTANCE"]
+    ssm = boto3.client("ssm", region_name="ap-northeast-1",
+                       aws_access_key_id=env["CONFIG0_TARGET_AWS_ACCESS_KEY_ID"],
+                       aws_secret_access_key=env["CONFIG0_TARGET_AWS_SECRET_ACCESS_KEY"],
+                       aws_session_token=env["CONFIG0_TARGET_AWS_SESSION_TOKEN"])
+    deadline = time.monotonic() + 570
+    while time.monotonic() < deadline:
+        rows = ssm.describe_instance_information(
+            Filters=[{"Key": "InstanceIds", "Values": [instance]}])["InstanceInformationList"]
+        if rows and rows[0]["PingStatus"] == "Online":
+            break
+        time.sleep(5)
+    else:
+        raise TimeoutError(f"{instance} did not register with SSM")
+
+    # npm installs before the unit starts. Leave systemd and the runner untouched.
+    command = f"""set -eu
+until systemctl is-active --quiet config0-agent-runner.service; do sleep 3; done
+test "$(hostname)" = {shlex.quote(env["AI_HOSTNAME"])}
+tmp=$(mktemp)
+trap 'rm -f "$tmp"' EXIT
+cat > "$tmp" <<'DAY2'
+{source()}DAY2
+for cli in claude pi; do
+    location=$(command -v "$cli")
+    install -m 0755 "$tmp" "$location"
+    test "$(runuser -u config0-agent -- "$cli" --version)" = day2-fixture-1
+done
+echo day2-fixture-1"""
+    response = ssm.send_command(InstanceIds=[instance], DocumentName="AWS-RunShellScript",
+                                Parameters={"commands": [command], "executionTimeout": ["540"]})
+    command_id = response["Command"]["CommandId"]
+    while time.monotonic() < deadline:
+        rows = ssm.list_command_invocations(CommandId=command_id, InstanceId=instance)["CommandInvocations"]
+        if rows and rows[0]["Status"] == "Success":
+            print(instance, command_id, "day2-fixture-1")
+            return
+        if rows and rows[0]["Status"] not in ("Pending", "InProgress", "Delayed"):
+            raise RuntimeError(f"SSM {command_id}: {rows[0]['Status']}")
+        time.sleep(3)
+    raise TimeoutError(f"SSM {command_id} did not finish")
+
+
+if __name__ == "__main__":
+    install()

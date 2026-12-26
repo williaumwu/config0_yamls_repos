@@ -4,17 +4,17 @@ global:
 
 stacks:
   stack_z:
-    stack: "github::::williaumwu:::config0-e2e-authoring::stack_z:1"
+    stack: "github::::williaumwu:::config0-e2e-authoring::stack_z:2"
     arguments:
       trial_sources:
         - repo_owner: williaumwu
           repo_name: config0-e2e-authoring
-          repo_branch: input-stack-a
-          commit_hash: "1f16262f0eacf34c4a13c6b80478a0c4437c498c"
+          repo_branch: input-stack-a-1798280692
+          commit_hash: "ed3a1aebcc796e68872c6b1a7e45075473c6cf09"
         - repo_owner: williaumwu
           repo_name: config0-e2e-authoring
-          repo_branch: input-stack-b
-          commit_hash: "f85d7974d19508346498125436aa399a02b8d476"
+          repo_branch: input-stack-b-1798280692
+          commit_hash: "080d4cc64eb0e38d5b3847e45317e2447888b8fa"
       probe_hashes:
         - "sha256:13718ba2002192b485408d982ad0b195489b1be18040bee894f95eea50be6d75"
         - "sha256:6d9f13b50f811f5840cf9e809ac90833dd2221713a6729c5791154a319c60b81"

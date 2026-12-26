@@ -1,0 +1,48 @@
+# Run after network-vars-set evaluates the VPC and security group records.
+global:
+  arguments:
+    aws_default_region: ap-northeast-1
+
+labels:
+  general:
+    environment: dev
+    purpose: day1-ec2
+
+selectors:
+  network_vars:
+    match:
+      filter:
+        resource_type: vars_set
+      labels:
+        environment: dev
+        purpose: eval-config0
+  install_vars:
+    match:
+      filter:
+        resource_type: ssm_ec2_exec_eventbridge_install
+      keys:
+        name: ssm_ec2_exec_eventbridge-ap-northeast-1
+
+stacks:
+  long_apply:
+    stack: williaumwu:::config0_yamls_repos::day1_long_apply
+    labels: [general]
+    arguments:
+      timeout: 1500
+
+  server:
+    stack: williaumwu:::config0_yamls_repos::day1_server
+    inputvars:
+      - reference: day1-marker-0123456789abcdef0123456789abcdef0123456789abcdef0123
+      - reference: day1-secret
+    labels: [general]
+    selectors: [network_vars, install_vars]
+    arguments:
+      hostname: day1-ec2
+      instance_type: t3.nano
+      associate_public_ip_address: "true"
+      subnet_ids: selector:::network_vars::public_subnet_ids:csv
+      sg_id: selector:::network_vars::bastion_sg_id
+      instance_profile_name: selector:::install_vars::instance_profile_name
+      managed_tag_key: selector:::install_vars::managed_tag_key
+      managed_tag_value: selector:::install_vars::managed_tag_value

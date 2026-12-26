@@ -1,0 +1,107 @@
+
+global:
+  arguments:
+    aws_default_region: ap-northeast-1
+
+labels:
+  general:
+    environment: dev
+    purpose: ssm-host-docker
+  infrastructure:
+    cloud: aws
+    product: vpc
+    area: network
+selectors:
+  keypair_vars:
+    match:
+      filter:
+        resource_type: ssh_key_pair
+      labels:
+        environment: dev
+        purpose: ssm-host-docker
+  network_vars:
+    match:
+      filter:
+        resource_type: vars_set
+      labels:
+        environment: dev
+        purpose: eval-config0
+  docker_sg:
+    match:
+      filter:
+        resource_type: security_group
+      labels:
+        environment: dev
+        purpose: ssm-host-docker
+  install_vars:
+    match:
+      filter:
+        resource_type: ssm_ec2_exec_eventbridge_install
+      keys:
+        name: ssm_ec2_exec_eventbridge-ap-northeast-1
+
+stacks:
+  docker_security_group:
+    stack: williaumwu:::config0_yamls_repos::day1_docker_sg
+    labels:
+      - general
+      - infrastructure
+    arguments:
+      vpc_id: selector:::network_vars::vpc_id
+    selectors:
+      - network_vars
+  story_key_pair:
+    stack: config0-hub:::aws::ec2_keypair
+    labels:
+      - general
+      - infrastructure
+    arguments:
+      key_name: ssm-host-docker
+  ssm_docker_host:
+    stack: config0-hub:::aws::aws_ec2_server
+    labels:
+      - general
+      - infrastructure
+    dependencies:
+      - docker_security_group
+      - story_key_pair
+    arguments:
+      hostname: ssm-host-docker-01
+      ssh_key_name: selector:::keypair_vars::key_name
+      subnet_ids: selector:::network_vars::public_subnet_ids:csv
+      associate_public_ip_address: "true"
+      sg_id: selector:::docker_sg::sg_id
+      instance_type: t3.small
+      instance_profile_name: selector:::install_vars::instance_profile_name
+      managed_tag_key: selector:::install_vars::managed_tag_key
+      managed_tag_value: selector:::install_vars::managed_tag_value
+      cloud_tags_hash:
+        environment: dev
+        purpose: ssm-host-docker
+    selectors:
+      - docker_sg
+      - keypair_vars
+      - network_vars
+      - install_vars
+    spec:
+      serialization:
+        to_base64:
+          arguments:
+            - cloud_tags_hash
+  docker_host_config:
+    stack: config0-hub:::ubuntu::docker_host_config
+    labels:
+      - general
+      - infrastructure
+    dependencies:
+      - ssm_docker_host
+    arguments:
+      hostname: ssm-host-docker-01
+      install_name: ap-northeast-1
+  docker_check:
+    stack: williaumwu:::config0_yamls_repos::day1_docker_check
+    labels: [general]
+    dependencies: [docker_host_config]
+    arguments:
+      hostname: ssm-host-docker-01
+      install_name: ap-northeast-1

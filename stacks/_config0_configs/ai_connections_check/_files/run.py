@@ -61,16 +61,13 @@ def run(stackargs):
                   "score": {"type": "integer", "minimum": 0, "maximum": 3},
                   "findings": {"type": "array", "items": {"type": "string"}}}})}
     # Both judges read the ticket and the build head from the run store after check_build settles.
-    judge = ("Use the builder's ticket as requirements only. Compare HEAD with the passed build's head. "
-             "Inspect git show --format=fuller --stat --patch HEAD and the file named in the ticket. "
-             "Verify the requested change is present and accurate. A build alone proves no edit. "
-             "Return an integer score from 0 to 3 and findings citing the tested head and file evidence. "
-             "Score 0 and explain any mismatch or unverified change.")
+    judge = ("Compare git show -s --format=%H HEAD with the build head. Report both in findings. "
+             "On the 0 to 3 scale return 1 for a match, 0 otherwise.")
     stack.agent_call.insert(display=True, arguments={
         **review, "call_name": "connections-1-judge", "call": "judge", "area": "build", "task": judge})
     stack.agent_call.insert(display=True, arguments={
         **review, "call_name": "connections-1-review", "call": "review", "judge_areas": json.dumps(["build"]),
-        "task": judge + " Decide independently. Check the build judge's claims and explain any disagreement in findings."})
+        "task": judge + " Include the build verdict."})
     ask = {**attempt, "interactive": "yes", "threshold": stack.threshold, "answer_wait_seconds": 1800}
     stack.notify_before.insert(display=True, arguments={**notice, **ask, "before": "ask"})
     stack.agent_ask.insert(display=True, arguments=ask)

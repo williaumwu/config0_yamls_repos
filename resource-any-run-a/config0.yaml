@@ -1,0 +1,11 @@
+# Story 29, Run Workflow A: creates the bucket.
+global:
+  arguments:
+    aws_default_region: ap-northeast-1
+
+stacks:
+  bucket:
+    stack: config0-hub:::aws_storage::aws_s3_bucket
+    arguments:
+      bucket: c0-any-run-1798280893
+      force_destroy: true

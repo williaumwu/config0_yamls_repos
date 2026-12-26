@@ -1,0 +1,9 @@
+- name: Check replay on the retained Docker host
+  hosts: localhost
+  gather_facts: false
+  tasks:
+    - name: Write the day two marker
+      ansible.builtin.copy:
+        dest: /var/tmp/config0-day2-marker
+        content: "version-one\n"
+        mode: "0600"

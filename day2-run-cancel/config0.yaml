@@ -1,0 +1,44 @@
+global:
+  metadata:
+    workflow:
+      category: ai
+  arguments:
+    aws_default_region: ap-northeast-1
+cancel_group:
+  match:
+    filter:
+      resource_type: attempt_group
+    keys:
+      name: cancel
+stacks:
+  work:
+    stack: williaumwu:::config0_yamls_repos::day2_run_cancel_check
+    selectors:
+    - cancel_group
+    arguments:
+      subnet_id: subnet-0df609094a0975441
+      public_subnet: true
+      repository_url: https://github.com/williaumwu/config0-ai-workflows-acceptance
+      branch: acceptance
+      repository_credential_set_name: ACCEPTANCE_REPO_TOKEN
+      artifact_prefix: s3://config0-tmp-62635338/ai-acceptance/run-cancel/
+      key_set_name: OPENAI_API_KEY
+      parameter_name: /run-cancel/check
+      adapter: pi
+      model: openai/gpt-5.4-mini
+      max_turns: 20
+      max_budget_usd: 1
+      max_attempts: 2
+      phase2complete_timeout: 900
+      task_name: cancel
+      result_selector: cancel_group
+      task_schema: '{"type": "object", "required": ["summary"], "properties": {"summary":
+        {"type": "string"}}, "additionalProperties": false}'
+      task: day2 cancel
+  after:
+    stack: williaumwu:::config0_yamls_repos::ai_clock_probe
+    run_timeout: 3600
+    dependencies:
+    - work
+    arguments:
+      label: after work

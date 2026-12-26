@@ -1,0 +1,63 @@
+global:
+  metadata:
+    workflow:
+      category: ai
+  arguments:
+    aws_default_region: ap-northeast-1
+selectors:
+  bounds_missingkey:
+    match:
+      filter:
+        resource_type: agent_result
+      keys:
+        name: bounds-missingkey
+      scope: run_id
+  bounds_invalid:
+    match:
+      filter:
+        resource_type: agent_result
+      keys:
+        name: bounds-invalid
+      scope: run_id
+stacks:
+  missingkey:
+    stack: williaumwu:::config0_yamls_repos::ai_submit_check
+    selectors:
+    - bounds_missingkey
+    arguments:
+      subnet_id: subnet-0df609094a0975441
+      public_subnet: true
+      repository_url: https://github.com/williaumwu/config0-ai-workflows-acceptance
+      branch: acceptance
+      repository_credential_set_name: ACCEPTANCE_REPO_TOKEN
+      max_turns: 6
+      max_budget_usd: 0.5
+      phase2complete_timeout: 1800
+      artifact_prefix: s3://config0-tmp-62635338/ai-acceptance/bounds-missingkey/
+      task: Read src/greeting.py. Do not change any file. Report the name of the function
+        it defines and the exact string that function returns for the name "Config0".
+      task_schema: '{"type": "object", "required": ["function_name", "greeting"],
+        "properties": {"function_name": {"type": "string"}, "greeting": {"type": "string"}},
+        "additionalProperties": false}'
+      calls: '[{"call_name": "bounds-missingkey", "adapter": "pi", "model": "openai/gpt-5.4-mini",
+        "key_set_name": "ANTHROPIC_API_KEY", "result_selector": "bounds_missingkey"}]'
+  invalid:
+    stack: williaumwu:::config0_yamls_repos::day2_ai_submit_check
+    selectors:
+    - bounds_invalid
+    arguments:
+      subnet_id: subnet-0df609094a0975441
+      public_subnet: true
+      repository_url: https://github.com/williaumwu/config0-ai-workflows-acceptance
+      branch: acceptance
+      repository_credential_set_name: ACCEPTANCE_REPO_TOKEN
+      max_turns: 6
+      max_budget_usd: 0.5
+      phase2complete_timeout: 1800
+      artifact_prefix: s3://config0-tmp-62635338/ai-acceptance/bounds-invalid/
+      task: day2 invalid
+      task_schema: '{"type": "object", "required": ["answer"], "properties": {"answer":
+        {"type": "integer", "minimum": 10, "maximum": 5}}, "additionalProperties":
+        false}'
+      calls: '[{"call_name": "bounds-invalid", "adapter": "pi", "model": "openai/gpt-5.4-mini",
+        "key_set_name": "OPENAI_API_KEY", "result_selector": "bounds_invalid"}]'

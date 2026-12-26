@@ -1,0 +1,11 @@
+# Story 29, Run Workflow B: changes the bucket that A created.
+global:
+  arguments:
+    aws_default_region: ap-northeast-1
+
+stacks:
+  change:
+    stack: "github::::williaumwu:::config0-e2e-authoring::change_bucket:1"
+    arguments:
+      bucket: c0-any-run-1798280893
+      versioning: true
