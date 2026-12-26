@@ -11,6 +11,6 @@ global:
 stacks:
   probe:
     stack: williaumwu:::config0_yamls_repos::ai_clock_probe
+    run_timeout: 900
     arguments:
       label: stateful
-      run_timeout: 900
