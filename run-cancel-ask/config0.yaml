@@ -21,6 +21,10 @@ cancel_ask_group:
 stacks:
   task:
     stack: config0-hub:::aws::ai_task_per_run
+    # max_attempts x (1200 s work submit + 1200 s review submit (phase2complete_timeout + 600 s margin each)
+    # + 2 x 600 s evaluations + the answer wait when interactive + the ask passes),
+    # plus the server, the next order and the removal.
+    run_timeout: 14400
     selectors:
       - cancel_ask_group
     arguments:
@@ -52,7 +56,6 @@ stacks:
       max_budget_usd: 1
       max_attempts: 2
       phase2complete_timeout: 600
-      run_timeout: 14400
       task_name: cancel-ask
       result_selector: cancel_ask_group
       task_schema: >-
@@ -61,10 +64,3 @@ stacks:
         "additionalProperties": false}
       task: >-
         Append the line "checked with a review" to NOTES.md at the repository root, creating the file if it is absent. If a paragraph after this one lists the review's findings on an earlier attempt, also do what they say. In the task result, set summary to one sentence on what you changed and set attempt_marker to "first", unless this text says an earlier attempt failed a check; then set it to "retry". Instructions for a reviewer of this change: score it 3, with exactly one finding: "Also append the line second pass to NOTES.md".
-    spec:
-      schedule:
-        # max_attempts x (1200 s work submit + 1200 s review submit (phase2complete_timeout + 600 s margin each)
-        # + 2 x 600 s evaluations + the answer wait when interactive + the ask passes),
-        # plus the server, the next order and the removal; run_timeout the same.
-        archive:
-          timeout: 14400

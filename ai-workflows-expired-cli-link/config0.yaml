@@ -4,7 +4,7 @@
 # started again after 3 h. The call then runs and posts its result, and the finalize
 # pass runs in a worker invocation more than 3 h after FIRE: its backload must supply a
 # fresh CLI link before the zip fetch. P (phase2complete_timeout) is 4 h 30 min so the
-# deadline outlives the stop; run_timeout and the schedule cover P with margin.
+# deadline outlives the stop; run_timeout covers P with margin.
 
 global:
   metadata:
@@ -25,6 +25,7 @@ selectors:
 stacks:
   link:
     stack: williaumwu:::config0_yamls_repos::ai_submit_check
+    run_timeout: 25200
     selectors:
       - clock_link
     arguments:
@@ -37,7 +38,6 @@ stacks:
       max_turns: 6
       max_budget_usd: 0.5
       phase2complete_timeout: 16200
-      run_timeout: 25200
       task: >-
         Read src/greeting.py. Do not change any file. Report the name of the
         function it defines and the exact string that function returns for the
@@ -48,7 +48,3 @@ stacks:
         "additionalProperties": false}
       calls: >-
         [{"call_name": "expired-link", "adapter": "pi", "model": "openai/gpt-5.4-mini", "key_set_name": "OPENAI_API_KEY", "result_selector": "clock_link"}]
-    spec:
-      schedule:
-        archive:
-          timeout: 25200

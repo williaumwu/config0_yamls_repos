@@ -48,7 +48,6 @@ stacks:
       max_budget_usd: 1
       max_attempts: 3
       phase2complete_timeout: 900
-      run_timeout: 7200
       task_schema: >-
         {"type": "object", "required": ["summary", "attempt_marker"],
         "properties": {"summary": {"type": "string"}, "attempt_marker": {"enum": ["first", "retry"]}},
@@ -57,8 +56,3 @@ stacks:
         [{"name": "approval", "result_selector": "approval_group",
         "acceptance_schema": {"type": "object", "required": ["approved_by_human"]},
         "task": "Append the line \"checked by an attempt group\" to NOTES.md at the repository root, creating the file if it is absent. In the task result, set summary to one sentence on what you changed and set attempt_marker to \"first\"."}]
-    spec:
-      schedule:
-        # 3 x (900 s park + 600 s evaluation, plus one evaluation retry) + the server.
-        archive:
-          timeout: 6600

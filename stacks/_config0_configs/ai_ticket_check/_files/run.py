@@ -3,6 +3,7 @@
 
 def run(stackargs):
     stack = newStack(stackargs)
+    stack.archive.run_timeout = 14400
     stack.parse.add_required(key="ticket_ref", types="str")
     stack.parse.add_required(key="linear_set_name", types="str")
     stack.parse.add_required(key="hostname", types="str")
@@ -24,7 +25,6 @@ def run(stackargs):
     stack.parse.add_required(key="review_adapter", types="str", choices=["claude", "pi"])
     stack.parse.add_required(key="review_model", types="str")
     stack.parse.add_required(key="review_key_set_name", types="str")
-    stack.parse.add_optional(key="run_timeout", types="int", default=14400)
     stack.add_substack("config0-hub:::aws::ticket_in")
     stack.add_substack("williaumwu:::config0_yamls_repos::ai_connections_check")
     stack.add_substack("config0-hub:::aws::ticket_out")

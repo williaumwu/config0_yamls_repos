@@ -3,7 +3,7 @@
 #
 # claude runs first; pi depends on it, so the completion-triggered dispatch starts
 # pi in its own run (its own server ai-<run id>). Each stack runs on its own
-# frozen run_timeout (7200 and 6600, step 5 reads both).
+# frozen run_timeout (7200 from the stack, 6600 from this file, step 5 reads both).
 #
 # Placement (attempt 2): agent_submit_per_run takes public_subnet since found-issues
 # batch 2, so the per-run servers sit on the public subnet with the internet gateway
@@ -46,15 +46,10 @@ stacks:
       adapter: claude
       model: haiku
       key_set_name: CLAUDE_CODE_OAUTH_TOKEN
-      run_timeout: 7200
-    spec:
-      schedule:
-        # the server (about 8 min), the park (1800 s) and the removal.
-        archive:
-          timeout: 4800
 
   pi:
     stack: config0-hub:::aws::agent_submit_per_run
+    run_timeout: 6600
     dependencies:
       - claude
     arguments:
@@ -62,8 +57,3 @@ stacks:
       adapter: pi
       model: openai/gpt-5.4-mini
       key_set_name: OPENAI_API_KEY
-      run_timeout: 6600
-    spec:
-      schedule:
-        archive:
-          timeout: 4800

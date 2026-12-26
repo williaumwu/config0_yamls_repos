@@ -59,8 +59,3 @@ stacks:
         Reproduce the latest findings or failed check. Repair only confirmed failures, preserve
         tests and rerun affected checks. If only verification is missing, leave files unchanged.
         In summary give evidence for each change.
-      run_timeout: 72000
-    spec:
-      schedule:
-        archive:
-          timeout: 72000

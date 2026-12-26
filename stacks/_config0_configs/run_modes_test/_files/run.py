@@ -57,7 +57,7 @@ class Main(newSchedStack):
     def schedule(self) -> Any:
         sched = self.new_schedule()
         sched.job = "produce"
-        sched.archive.timeout = 180
+        sched.archive.run_timeout = 180
         sched.archive.timewait = 1
         sched.on_success = ["consume"]
         sched.on_failure = ["handle_failure"]
@@ -65,13 +65,13 @@ class Main(newSchedStack):
 
         sched = self.new_schedule()
         sched.job = "consume"
-        sched.archive.timeout = 180
+        sched.archive.run_timeout = 180
         sched.archive.timewait = 1
         self.add_schedule()
 
         sched = self.new_schedule()
         sched.job = "handle_failure"
-        sched.archive.timeout = 180
+        sched.archive.run_timeout = 180
         sched.archive.timewait = 1
         self.add_schedule()
         return self.get_schedules()

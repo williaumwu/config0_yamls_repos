@@ -5,6 +5,7 @@ import json
 
 def run(stackargs):
     stack = newStack(stackargs)
+    stack.archive.run_timeout = 14400
     stack.parse.add_required(key="hostname", types="str")
     stack.parse.add_required(key="test_hostname", types="str")
     stack.parse.add_required(key="install_name", types="str")
@@ -24,7 +25,6 @@ def run(stackargs):
     stack.parse.add_required(key="review_model", types="str")
     stack.parse.add_required(key="review_key_set_name", types="str")
     stack.parse.add_optional(key="threshold", types="int", default=7)
-    stack.parse.add_optional(key="run_timeout", types="int", default=14400)
     stack.add_substack("config0-hub:::aws::agent_call")
     stack.add_substack("config0-hub:::aws::check_build")
     stack.add_substack("config0-hub:::aws::notify_before")

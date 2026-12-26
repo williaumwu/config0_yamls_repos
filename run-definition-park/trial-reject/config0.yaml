@@ -5,9 +5,6 @@ global:
 stacks:
   trial:
     stack: "github::::williaumwu:::config0-e2e-authoring::park_trial:1"
-    spec:
-      schedule:
-        archive:
-          timeout: 3600
+    run_timeout: 3600
     arguments:
       fixture: reject

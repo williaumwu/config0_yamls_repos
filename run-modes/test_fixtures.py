@@ -45,7 +45,7 @@ class TestRunModeFixtures(unittest.TestCase):
             {"produce": 1, "consume": 0, "handle_failure": 0},
         )
         for row in captured["schedules"]:
-            self.assertEqual(row["archive"], {"timeout": 180, "timewait": 1})
+            self.assertEqual(row["archive"], {"run_timeout": 180, "timewait": 1})
 
     def test_v2_scenarios(self) -> None:
         expected = {

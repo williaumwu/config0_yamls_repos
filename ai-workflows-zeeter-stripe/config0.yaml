@@ -60,8 +60,3 @@ stacks:
         "sorting":["Join and post two distinct messages. As a second member like only the older one.",
         "Check Newest shows the newer first. Select Trending without pressing Search. Require the liked post first.",
         "Return to Newest without Search. Require the newer post first. Report both observed orders."]}
-      run_timeout: 72000
-    spec:
-      schedule:
-        archive:
-          timeout: 72000

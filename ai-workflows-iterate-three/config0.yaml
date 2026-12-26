@@ -28,6 +28,10 @@ iterate_group:
 stacks:
   task:
     stack: config0-hub:::aws::ai_task_per_run
+    # max_attempts x (5 submits, work + 3 judges + final judge, at 3300 s each (phase2complete_timeout 2700
+    # + 600 s margin) + 5 x 600 s evaluations) = 3 x 19500 = 58500, plus 5400 s for the ask passes, the server
+    # and the orders between, as before: 63900, below the 86400 cap.
+    run_timeout: 63900
     selectors:
       - iterate_group
     arguments:
@@ -84,7 +88,6 @@ stacks:
       # a time (unset max_concurrent: one per two vCPUs) and the three judges, fired together, queue: the third waits
       # out the first two inside its own P. 2700 s = 3 x 900 s, three judge calls back to back.
       phase2complete_timeout: 2700
-      run_timeout: 63900
       task_name: iterate
       result_selector: iterate_group
       task_schema: >-
@@ -111,10 +114,3 @@ stacks:
         (15) Tests. Write unit tests with the unittest module in src/test_sheet.py and run them from the src folder with: python3 -B -m unittest test_sheet. Every case and every example that the rules 1 to 14 name has its own assertion.
         Use the Python standard library only. Keep the two files together under 60000 characters. Make the code clear enough for another engineer to maintain. Change no other file.
         If a paragraph after this one lists a review's findings on an earlier attempt, also do what they say. In the task result, set summary to one or two sentences on what you wrote, and set findings_addressed to the findings you dealt with, or to an empty list when there are none.
-    spec:
-      schedule:
-        # max_attempts x (5 submits, work + 3 judges + final judge, at 3300 s each (phase2complete_timeout 2700
-        # + 600 s margin) + 5 x 600 s evaluations) = 3 x 19500 = 58500, plus 5400 s for the ask passes, the server
-        # and the orders between, as before: 63900. run_timeout the same, below the 86400 cap.
-        archive:
-          timeout: 63900

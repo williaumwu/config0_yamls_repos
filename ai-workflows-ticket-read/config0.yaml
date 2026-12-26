@@ -9,8 +9,8 @@ global:
 stacks:
   ticket:
     stack: config0-hub:::aws::ticket_in
+    run_timeout: 900
     arguments:
       task_name: connections
       ticket_ref: CON-183
       linear_set_name: LINEAR_API_KEY
-      run_timeout: 900

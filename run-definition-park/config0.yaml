@@ -8,13 +8,9 @@ global:
 stacks:
   parent:
     stack: "github::::williaumwu:::config0-e2e-authoring::park_run_definition_trial:1"
-    spec:
-      schedule:
-        archive:
-          timeout: 600
+    run_timeout: 900
     arguments:
-      run_timeout: 900
       run_definition_wait_seconds: 300
       trial_names: ["park-trial-reject-d1797880992", "park-trial-accept-d1797880992"]
       family: "run-definition-park-proof-d1797880992"
-      trial_yamls: ["Z2xvYmFsOgogIGFyZ3VtZW50czoKICAgIGF3c19kZWZhdWx0X3JlZ2lvbjogYXAtbm9ydGhlYXN0LTEKCnN0YWNrczoKICB0cmlhbDoKICAgIHN0YWNrOiAiZ2l0aHViOjo6OndpbGxpYXVtd3U6Ojpjb25maWcwLWUyZS1hdXRob3Jpbmc6OnBhcmtfdHJpYWw6MSIKICAgIHNwZWM6CiAgICAgIHNjaGVkdWxlOgogICAgICAgIGFyY2hpdmU6CiAgICAgICAgICB0aW1lb3V0OiAzNjAwCiAgICBhcmd1bWVudHM6CiAgICAgIGZpeHR1cmU6IHJlamVjdAo=", "Z2xvYmFsOgogIGFyZ3VtZW50czoKICAgIGF3c19kZWZhdWx0X3JlZ2lvbjogYXAtbm9ydGhlYXN0LTEKCnN0YWNrczoKICB0cmlhbDoKICAgIHN0YWNrOiAiZ2l0aHViOjo6OndpbGxpYXVtd3U6Ojpjb25maWcwLWUyZS1hdXRob3Jpbmc6OnBhcmtfdHJpYWw6MiIKICAgIHNwZWM6CiAgICAgIHNjaGVkdWxlOgogICAgICAgIGFyY2hpdmU6CiAgICAgICAgICB0aW1lb3V0OiAzNjAwCiAgICBhcmd1bWVudHM6CiAgICAgIGZpeHR1cmU6IGFjY2VwdAo="]
+      trial_yamls: ["Z2xvYmFsOgogIGFyZ3VtZW50czoKICAgIGF3c19kZWZhdWx0X3JlZ2lvbjogYXAtbm9ydGhlYXN0LTEKCnN0YWNrczoKICB0cmlhbDoKICAgIHN0YWNrOiAiZ2l0aHViOjo6OndpbGxpYXVtd3U6Ojpjb25maWcwLWUyZS1hdXRob3Jpbmc6OnBhcmtfdHJpYWw6MSIKICAgIHJ1bl90aW1lb3V0OiAzNjAwCiAgICBhcmd1bWVudHM6CiAgICAgIGZpeHR1cmU6IHJlamVjdAo=", "Z2xvYmFsOgogIGFyZ3VtZW50czoKICAgIGF3c19kZWZhdWx0X3JlZ2lvbjogYXAtbm9ydGhlYXN0LTEKCnN0YWNrczoKICB0cmlhbDoKICAgIHN0YWNrOiAiZ2l0aHViOjo6OndpbGxpYXVtd3U6Ojpjb25maWcwLWUyZS1hdXRob3Jpbmc6OnBhcmtfdHJpYWw6MiIKICAgIHJ1bl90aW1lb3V0OiAzNjAwCiAgICBhcmd1bWVudHM6CiAgICAgIGZpeHR1cmU6IGFjY2VwdAo="]
