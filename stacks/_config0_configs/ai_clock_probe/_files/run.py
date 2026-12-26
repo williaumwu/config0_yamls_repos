@@ -9,7 +9,7 @@ number, rescans, reruns, and checks the frozen value did not change.
 def run(stackargs):
 
     stack = newStack(stackargs)
-    stack.archive.run_timeout = 10200
+    stack.archive.run_timeout = 10800
 
     stack.parse.add_optional(key="label", default="clock probe", types="str")
 
