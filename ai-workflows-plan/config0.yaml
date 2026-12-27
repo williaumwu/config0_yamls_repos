@@ -1,0 +1,30 @@
+# Render config0-tmp-fixture with Story 15's AI_TMP_BUCKET before adding.
+global:
+  metadata:
+    workflow:
+      category: ai
+  arguments:
+    aws_default_region: ap-northeast-1
+
+stacks:
+  plan:
+    stack: config0-hub:::aws::agent_plan
+    run_timeout: 7200
+    arguments:
+      hostname: agent-plan1
+      call_name: plan-dialogue-1
+      adapter: claude
+      model: haiku
+      key_set_name: CLAUDE_CODE_OAUTH_TOKEN
+      repository_url: https://github.com/williaumwu/config0_yamls_repos
+      branch: main
+      artifact_prefix: s3://config0-tmp-fixture/ai-acceptance/plan/
+      max_turns: 6
+      max_budget_usd: 0.5
+      phase2complete_timeout: 1800
+      task: >-
+        Plan a simple waitlist for a busy neighborhood restaurant.
+        Guests need an approximate wait, not a reservation.
+        First ask me how guests should join the waitlist and wait for my reply.
+        Then use my answer in a short practical plan with decisions, assumptions
+        and steps. No repository inspection or changes are needed.
