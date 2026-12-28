@@ -1,7 +1,7 @@
 # Supported run modes, CON-50
 
 Prepared fixtures, not a live acceptance result. No AWS resource is created by
-these stacks. They emit `echo` or `exit 1` orders and write QHost resource rows.
+these workflows. They emit `echo` or `exit 1` orders and write QHost resource rows.
 
 The public repo contains one Class Helper asset,
 `williaumwu:::config0_yamls_repos::run_modes_test`. Its jobs are:
@@ -14,7 +14,7 @@ produce, writes a durable vars_set and emits a shell order
 
 `vars_set` is persistent by its explicit name. `run_output` is scoped to each
 run. Stage replay can therefore read the skipped producer's stored value without
-copying the old run's private `run_store`. Across stacks, `dependency_name`
+copying the old run's private `run_store`. Across workflows, `dependency_name`
 uses the existing `dependency_run_ids` and `get_run_output` machinery.
 
 ## Before the later live run
@@ -25,9 +25,9 @@ uses the existing `dependency_run_ids` and `get_run_output` machinery.
 2. Have the test tenant onboarded in `ap-northeast-1` with current runtime
    packages, SaaS API, QHost, hub, worker and coordinator.
 3. Scan `williaumwu/config0_yamls_repos`, branch `main`, through the existing
-   Assets scan UI. Wait for stack assembly. Confirm the `run_modes_test` asset
+   Assets scan UI. Wait for workflow assembly. Confirm the `run_modes_test` asset
    has a versioned `doc.json` and `run.py`. A config folder alone does not
-   publish an authored stack.
+   publish an authored workflow.
 4. Export `SAAS_API_LAMBDA_URL`, `QHOST_URL`, and `RECORD_DIR`. Keep the
    authenticated test user's Clerk JWT in `CLERK_JWT_FILE` and a current,
    tenant-scoped QHost JWT in `QHOST_JWT_FILE`, both under the existing excluded
@@ -82,7 +82,7 @@ task -d ~/project/repos/jiffy-rewrite-2026-ops e2e:williaumwu:run-spec \
 For each run_definition, set `RUN_DEFINITION_ID` from its create response, and `LABEL` to the
 scenario and observation, for example `stage-before` or `stage-after`.
 Run all three reads before and after replay. During dependency chaining, repeat
-with a new `LABEL` to retain the order in which the stacks start and settle.
+with a new `LABEL` to retain the order in which the workflows start and settle.
 Each request fails on HTTP errors and writes only the returned JSON. There is no
 retry, token minting or hidden mutation in this test helper.
 
@@ -131,9 +131,9 @@ The vars_set's `producer_run_id` and value must be unchanged. The new run_output
 must have a new `consumer_run_id` and the old `producer_run_id`. This proves
 reuse rather than recomputation.
 
-## Stack replay
+## Workflow replay
 
-Wait for all three `con50-stack-replay` stacks to complete. Retain
+Wait for all three `con50-stack-replay` workflows to complete. Retain
 `stack-before` snapshots. Set `RUN_DEFINITION_ID` to that run_definition and `SCHEDULE_ID`
 to its `middle` schedule.
 
@@ -164,4 +164,4 @@ Remove these four run_definitions through the existing run_definition removal UI
 removal to complete. Require the four Convex entries and their QHost schedules
 and vars_set/run_output rows to be absent. Run rows stay: they are history
 and have no delete route (run lifecycle contract). No offboard or AWS cleanup is
-needed for these fixture stacks themselves, because they create no AWS resources.
+needed for these fixture workflows themselves, because they create no AWS resources.

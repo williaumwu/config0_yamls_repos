@@ -10,7 +10,7 @@
 #
 # The task edits NOTES.md first, so a stopped attempt has a change to commit to its attempt branch. pi, because
 # claude's bash tool times out at about 2 minutes.
-# Scan this repository first: the stack run_cancel_check and the execgroups run_cancel_check and
+# Scan this repository first: the workflow run_cancel_check and the execgroups run_cancel_check and
 # run_cancel_check_build.
 
 global:
@@ -28,9 +28,9 @@ cancel_group:
     keys:
       name: cancel
 
-stacks:
+workflows:
   work:
-    stack: williaumwu:::config0_yamls_repos::run_cancel_check
+    workflow: williaumwu:::config0_yamls_repos::run_cancel_check
     selectors:
       - cancel_group
     arguments:
@@ -62,7 +62,7 @@ stacks:
 
   # Must not run after a Cancel of work.
   after:
-    stack: williaumwu:::config0_yamls_repos::ai_clock_probe
+    workflow: williaumwu:::config0_yamls_repos::ai_clock_probe
     run_timeout: 3600
     dependencies:
       - work

@@ -1,13 +1,13 @@
-# NAT stack lives ONLY in this included file (CON-24 proof).
-stacks:
+# NAT workflow lives ONLY in this included file (CON-24 proof).
+workflows:
   nat:
-    stack: config0-hub:::aws_networking::aws_nat_inst_vpc
+    workflow: config0-hub:::aws_networking::aws_nat_inst_vpc
     labels:
       - general
       - infrastructure
-    # explicit stack-level dependency (config0.yaml `dependencies:` key) — the
-    # nat stack's selectors read the vpc resource record, so it must run after
-    # the vpc stack writes back in this same run.
+    # explicit workflow-level dependency (config0.yaml `dependencies:` key) — the
+    # nat workflow's selectors read the vpc resource record, so it must run after
+    # the vpc workflow writes back in this same run.
     dependencies:
       - vpc
     arguments:

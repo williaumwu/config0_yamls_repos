@@ -2,13 +2,13 @@ global:
   arguments:
     aws_default_region: ap-northeast-1
 
-# Story 09 - self-contained multistack, the NoSQL twin of story 05 (env_sql).
-# env_nosql's `network` substack builds its own nosql-vpc (+ subnets, route tables,
+# Story 09 - self-contained workflow, the NoSQL twin of story 05 (env_sql).
+# env_nosql's `network` subworkflow builds its own nosql-vpc (+ subnets, route tables,
 # security groups, network_vars_set, NAT instance), then `mongodb_eks` builds the
 # MongoDB replica set + EKS. purpose: eval-envnosql namespaces these resources apart
 # from the other eval stories, so this track runs at the same time as them.
 # The selectors below query env_nosql's OWN in-run resources (skip-and-leave at
-# Python mint, resolve at Go dispatch after the network substack writes them back).
+# Python mint, resolve at Go dispatch after the network subworkflow writes them back).
 #
 # PRECONDITION: the MongoDB root login comes from the input-variable set
 # `mongodb-admin` (keys DB_ADMIN_USER and DB_ADMIN_PASSWORD) that the user creates first.
@@ -56,9 +56,9 @@ selectors:
         purpose: server-configuration
         region: ap-northeast-1
 
-stacks:
+workflows:
   env_3tier_nosql:
-    stack: config0-hub:::devops-solutions::env_nosql
+    workflow: config0-hub:::devops-solutions::env_nosql
     labels:
       - general
     inputvars:

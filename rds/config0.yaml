@@ -43,10 +43,10 @@ selectors:
         area: network
         cloud: aws
 
-stacks:
+workflows:
   rds:
-    stack: williaumwu:::config0-e2e-authoring::rds
-    # the stack carries exactly the top-level labels its own list names
+    workflow: williaumwu:::config0-e2e-authoring::rds
+    # the workflow carries exactly the top-level labels its own list names
     labels:
       - general
       - infrastructure

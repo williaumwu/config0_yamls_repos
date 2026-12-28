@@ -32,9 +32,9 @@ selectors:
         name: dup-b
       scope: run_id
 
-stacks:
+workflows:
   dup:
-    stack: williaumwu:::config0_yamls_repos::ai_submit_check
+    workflow: williaumwu:::config0_yamls_repos::ai_submit_check
     selectors:
       - dup_a
       - dup_b

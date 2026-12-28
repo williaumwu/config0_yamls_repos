@@ -36,9 +36,9 @@ global:
       "properties": {"function_name": {"type": "string"}, "greeting": {"type": "string"}},
       "additionalProperties": false}
 
-stacks:
+workflows:
   pi:
-    stack: config0-hub:::aws::agent_submit_per_run
+    workflow: config0-hub:::aws::agent_submit_per_run
     run_timeout: 6600
     arguments:
       call_name: pi-greeting

@@ -9,7 +9,7 @@
 #
 # Caveats:
 # - disksize 30: the Windows Server 2025 Full Base root snapshot is 30 GiB;
-#   the stack default of 20 fails the launch.
+#   the workflow default of 20 fails the launch.
 # - The key pair is NOT ignored on Windows: GetPasswordData returns the
 #   password encrypted with it, so the server-config key pair's private key
 #   is what decrypts it.
@@ -60,11 +60,11 @@ selectors:
         purpose: server-configuration
         region: ap-northeast-1
 
-stacks:
+workflows:
   # The PRIVATE Windows server. The executor's instance profile and managed
   # tag make it SSM-managed, which Fleet Manager RDP needs.
   ec2_windows_host:
-    stack: config0-hub:::aws::aws_ec2_server
+    workflow: config0-hub:::aws::aws_ec2_server
     labels:
       - general
       - infrastructure

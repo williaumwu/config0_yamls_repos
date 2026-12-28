@@ -15,9 +15,9 @@ labels:
     area: rollback
     scenario: cfn-rollback
 
-stacks:
+workflows:
   rollback:
-    stack: config0-hub:::config0_core::cloudformation_executor
+    workflow: config0-hub:::config0_core::cloudformation_executor
     labels:
       - general
       - infrastructure

@@ -25,9 +25,9 @@ iterate_group:
     keys:
       name: iterate
 
-stacks:
+workflows:
   task:
-    stack: config0-hub:::aws::ai_task_per_run
+    workflow: config0-hub:::aws::ai_task_per_run
     # max_attempts x (5 submits, work + 3 judges + final judge, at 3300 s each (phase2complete_timeout 2700
     # + 600 s margin) + 5 x 600 s evaluations) = 3 x 19500 = 58500, plus 5400 s for the ask passes, the server
     # and the orders between, as before: 63900, below the 86400 cap.

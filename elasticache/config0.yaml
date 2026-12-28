@@ -1,7 +1,7 @@
 # CON-11 access requests - the target for the `elasticache` kind: an
 # ElastiCache replication group in its own VPC, plus a host in that VPC.
 #
-# Needs the aws_storage publish that adds the aws_elasticache stack and the
+# Needs the aws_storage publish that adds the aws_elasticache workflow and the
 # elasticache execgroup.
 #
 # One self-contained run in ap-northeast-1, rds-iam/ shape: its own VPC,
@@ -48,7 +48,7 @@ selectors:
         region: ap-northeast-1
         cloud: aws
 
-  # sg_vars matches the security_group record the VPC stack's aws_sg substack
+  # sg_vars matches the security_group record the VPC workflow's aws_sg subworkflow
   # writes - a SEPARATE record from the VPC; db_sg_id and api_sg_id are on it.
   sg_vars:
     match:
@@ -76,13 +76,13 @@ selectors:
         purpose: server-configuration
         region: ap-northeast-1
 
-stacks:
+workflows:
   # Order 0: the scenario VPC. Private-subnet egress is the auto-scaling nano
-  # NAT instance stack below, never a NAT gateway, and no SSM interface
+  # NAT instance workflow below, never a NAT gateway, and no SSM interface
   # endpoints: with NAT egress the no-public-IP host reaches SSM's public
   # endpoints (the test-network rule, 2026-11-02).
   vpc:
-    stack: config0-hub:::aws_networking::aws_vpc_simple
+    workflow: config0-hub:::aws_networking::aws_vpc_simple
     labels:
       - general
       - infrastructure_network
@@ -100,9 +100,9 @@ stacks:
             - cloud_tags_hash
 
   # Order 0b: the NAT instance (t3.nano class) for the private subnets; it
-  # reads the VPC record through network_vars, so it runs after the vpc stack.
+  # reads the VPC record through network_vars, so it runs after the vpc workflow.
   nat:
-    stack: config0-hub:::aws_networking::aws_nat_inst_vpc
+    workflow: config0-hub:::aws_networking::aws_nat_inst_vpc
     labels:
       - general
       - infrastructure_network
@@ -117,10 +117,10 @@ stacks:
     selectors:
       - network_vars
 
-  # Order 1: the cache, one cache.t4g.micro Redis OSS node (the stack
+  # Order 1: the cache, one cache.t4g.micro Redis OSS node (the workflow
   # defaults), in the database security group.
   elasticache:
-    stack: config0-hub:::aws_storage::aws_elasticache
+    workflow: config0-hub:::aws_storage::aws_elasticache
     labels:
       - general
       - infrastructure_database
@@ -146,7 +146,7 @@ stacks:
   # sits in the api security group, which the database group admits on every
   # port, so the host reaches 6379.
   elasticache_host:
-    stack: config0-hub:::aws::aws_ec2_server
+    workflow: config0-hub:::aws::aws_ec2_server
     labels:
       - general
       - infrastructure_compute

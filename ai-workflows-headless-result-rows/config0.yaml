@@ -1,15 +1,15 @@
 # Phase 4 AI workflows acceptance, steps 1 (the result read in the next order) and 8
 # (result row identity).
 #
-# The test stack williaumwu:::config0_yamls_repos::ai_submit_check creates one per-run
+# The test workflow williaumwu:::config0_yamls_repos::ai_submit_check creates one per-run
 # server, submits two calls with different call names to it (attempt 2: one claude call and
 # one pi call, one real call per adapter), then one
 # empty_stack order per call reads that call's agent_result row through a selector
 # (resource_type agent_result, keys.name the call name, must_be_one, scoped to this
-# run), then removes the server. Rerun the stack for the second run: two more rows,
+# run), then removes the server. Rerun the workflow for the second run: two more rows,
 # each order still reads only its own run's row. Phase 4's agent_submit_per_run
-# inserts no in-run reader, and a dependent config0.yaml stack runs in a new run, so
-# the reader has to be in the same stack.
+# inserts no in-run reader, and a dependent config0.yaml workflow runs in a new run, so
+# the reader has to be in the same workflow.
 #
 # The server sits on the public subnet with the internet gateway (agent_server's
 # public_subnet), the test-network rule; no NAT gateway, no SSM interface endpoints.
@@ -37,9 +37,9 @@ selectors:
         name: pi-rows-b
       scope: run_id
 
-stacks:
+workflows:
   rows:
-    stack: williaumwu:::config0_yamls_repos::ai_submit_check
+    workflow: williaumwu:::config0_yamls_repos::ai_submit_check
     selectors:
       - claude_row_a
       - pi_row_b

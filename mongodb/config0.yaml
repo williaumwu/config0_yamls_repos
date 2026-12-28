@@ -47,9 +47,9 @@ selectors:
         purpose: server-configuration
         region: ap-northeast-1
 
-stacks:
+workflows:
   mongodb_replica:
-    stack: config0-hub:::mongodb::mongodb_replica_on_ec2
+    workflow: config0-hub:::mongodb::mongodb_replica_on_ec2
     labels:
       - general
       - infrastructure

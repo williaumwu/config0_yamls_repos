@@ -1,6 +1,6 @@
-stacks:
+workflows:
   check:
-    stack: williaumwu:::config0_yamls_repos::forth_start_check
+    workflow: williaumwu:::config0_yamls_repos::forth_start_check
     spec:
       schedule:
         archive:

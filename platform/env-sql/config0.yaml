@@ -1,4 +1,4 @@
-# Story 105 - deploy the self-contained env_sql multistack through the PLATFORM path
+# Story 105 - deploy the self-contained env_sql workflow through the PLATFORM path
 # (story 5 via platform definition).
 #
 # This is the catalogue at its most complete: env_sql's platform entry pre-sets every
@@ -15,9 +15,9 @@
 
 platform: config0-hub:::devops-solutions::platform-eval-config0
 
-stacks:
+workflows:
   env_3tier:
-    stack_alias: env_sql
+    workflow_alias: env_sql
     arguments:
       env_name: sql
       db_name: app

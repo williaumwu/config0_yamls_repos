@@ -10,9 +10,9 @@ cancel_group:
       resource_type: attempt_group
     keys:
       name: cancel
-stacks:
+workflows:
   work:
-    stack: williaumwu:::config0_yamls_repos::day2_run_cancel_check
+    workflow: williaumwu:::config0_yamls_repos::day2_run_cancel_check
     selectors:
     - cancel_group
     arguments:
@@ -36,7 +36,7 @@ stacks:
         {"type": "string"}}, "additionalProperties": false}'
       task: day2 cancel
   after:
-    stack: williaumwu:::config0_yamls_repos::ai_clock_probe
+    workflow: williaumwu:::config0_yamls_repos::ai_clock_probe
     run_timeout: 3600
     dependencies:
     - work

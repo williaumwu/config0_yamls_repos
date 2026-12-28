@@ -63,14 +63,14 @@ selectors:
         purpose: server-configuration
         region: ap-northeast-1
 
-stacks:
+workflows:
   # Order 0: the scenario-owned three-tier security groups inside the reused
   # ssm-host-docker VPC; sg_name keeps the group names apart from the VPC's
   # own groups (names are unique per VPC). aws_sg takes no custom rules: the
   # host uses its bastion group, which opens TCP 22 (and 443) from 0.0.0.0/0.
   # That is acceptable only because this is a disposable test host.
   story_sg:
-    stack: config0-hub:::aws_networking::aws_sg
+    workflow: config0-hub:::aws_networking::aws_sg
     labels:
       - general
       - infrastructure
@@ -94,7 +94,7 @@ stacks:
   # Instance Connect. The executor's instance profile and managed tag keep it
   # SSM-managed for session/port_forward grants as well.
   ec2_public_ssh_host:
-    stack: config0-hub:::aws::aws_ec2_server
+    workflow: config0-hub:::aws::aws_ec2_server
     labels:
       - general
       - infrastructure

@@ -12,9 +12,9 @@ zeeter_group:
     keys:
       name: zeeter
 
-stacks:
+workflows:
   task:
-    stack: config0-hub:::aws::scenario_satisfaction
+    workflow: config0-hub:::aws::scenario_satisfaction
     selectors: [zeeter_group]
     arguments:
       hostname: agent-zeeter

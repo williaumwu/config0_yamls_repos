@@ -28,9 +28,9 @@ selectors:
       expect:
         must_be_one: true
 
-stacks:
+workflows:
   parameter:
-    stack: config0-hub:::config0_core::cloudformation_executor
+    workflow: config0-hub:::config0_core::cloudformation_executor
     labels:
       - general
       - infrastructure
@@ -56,7 +56,7 @@ stacks:
             Value: !Ref Parameter
 
   read:
-    stack: config0-hub:::config0_core::output_resource_to_ui
+    workflow: config0-hub:::config0_core::output_resource_to_ui
     labels:
       - general
       - infrastructure

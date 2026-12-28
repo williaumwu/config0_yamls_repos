@@ -1,12 +1,12 @@
-# One aws_rds stack in us-west-1 with an explicit destroy stack. It finds its
+# One aws_rds workflow in us-west-1 with an explicit destroy workflow. It finds its
 # VPC, its database security group and its private subnets through three
 # selectors on the labels car: bmw, model: 320i, app_tier: networking.
 # Rewritten in v2 from the old-format vpc/config0-10-cars-stress.yml (an RDS
 # config that sat in vpc/).
 #
-# rds-10-cars-stress/ is the same stack with rds_name eval-config0-rds and no
+# rds-10-cars-stress/ is the same workflow with rds_name eval-config0-rds and no
 # destroy block. destroy names callback_delete, which is also the default
-# destroy stack. Like rds/config0.yaml it names no connection, so it runs on the
+# destroy workflow. Like rds/config0.yaml it names no connection, so it runs on the
 # tenant's hub account. The old credentials reference aws_2 is not carried.
 
 global:
@@ -68,9 +68,9 @@ selectors:
         region: us-west-1
         name: private
 
-stacks:
+workflows:
   rds:
-    stack: config0-hub:::aws_storage::aws_rds
+    workflow: config0-hub:::aws_storage::aws_rds
     labels:
       - general
       - infrastructure
@@ -87,4 +87,4 @@ stacks:
       - subnet_info
 
 destroy:
-  stack_name: config0-hub:::config0_core::callback_delete
+  workflow_name: config0-hub:::config0_core::callback_delete

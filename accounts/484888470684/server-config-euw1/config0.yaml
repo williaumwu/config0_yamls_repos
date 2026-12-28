@@ -6,15 +6,15 @@
 # aws_default_region: eu-west-1, so platform stories that configure servers (109)
 # read THIS install, not the ap-northeast-1 one in server-config/. A per-region
 # install is the design, not duplication: the key pair and the EventBridge SSM
-# executor are both regional resources, and consuming stacks select on
+# executor are both regional resources, and consuming workflows select on
 # purpose: server-configuration + region.
 #
-# It installs the two things every stack that CONFIGURES a server needs before it
+# It installs the two things every workflow that CONFIGURES a server needs before it
 # can reach that server: an EC2 key pair and the EventBridge SSM executor. Any
-# stack that runs commands on a host (mongodb today, redpanda later) reads these
+# workflow that runs commands on a host (mongodb today, redpanda later) reads these
 # by selector on purpose: server-configuration + region.
 #
-# This is NEVER a substack of an environment stack. It is region-scoped, not
+# This is NEVER a subworkflow of an environment workflow. It is region-scoped, not
 # environment-scoped, which is why it carries no environment label.
 #
 # This replaces the .original bastion host: no public SSH host, no inbound 22, no
@@ -40,11 +40,11 @@ labels:
     product: ssh-key-pair
     region: eu-west-1
 
-stacks:
+workflows:
   # The region's shared EC2 key pair. aws_ec2_server requires a key pair even
   # when nothing opens inbound 22.
   keypair:
-    stack: config0-hub:::aws::ec2_keypair
+    workflow: config0-hub:::aws::ec2_keypair
     labels:
       - general
       - infrastructure_keypair
@@ -56,9 +56,9 @@ stacks:
   # (resource_type=ssm_ec2_exec_eventbridge_install) promotes
   # instance_profile_name, managed_tag_key/managed_tag_value, state_machine_arn,
   # bucket_name, payload_key_layout and kms_key_arn - the single source every
-  # server-configuring stack in this region reads.
+  # server-configuring workflow in this region reads.
   ssm_install:
-    stack: config0-hub:::aws::ssm_ec2_exec_eventbridge_install
+    workflow: config0-hub:::aws::ssm_ec2_exec_eventbridge_install
     labels:
       - general
       - infrastructure_ssm

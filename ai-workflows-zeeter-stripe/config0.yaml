@@ -5,9 +5,9 @@ global:
   arguments:
     aws_default_region: ap-northeast-1
 
-stacks:
+workflows:
   task:
-    stack: config0-hub:::aws::review_branch
+    workflow: config0-hub:::aws::review_branch
     arguments:
       hostname: agent-zeeter
       artifact_prefix: s3://config0-tmp-62635338/ai-acceptance/zeeter/stripe/

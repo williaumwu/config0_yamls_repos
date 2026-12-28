@@ -1,4 +1,4 @@
-# Phase 4 AI workflows acceptance, step 6: an ai workflow stack's run_timeout above
+# Phase 4 AI workflows acceptance, step 6: an AI workflow's run_timeout above
 # 86400 s is refused at add-run-definition; nothing is dispatched.
 
 global:
@@ -8,9 +8,9 @@ global:
   arguments:
     aws_default_region: ap-northeast-1
 
-stacks:
+workflows:
   toolong:
-    stack: williaumwu:::config0_yamls_repos::ai_clock_probe
+    workflow: williaumwu:::config0_yamls_repos::ai_clock_probe
     run_timeout: 86401
     arguments:
       label: toolong

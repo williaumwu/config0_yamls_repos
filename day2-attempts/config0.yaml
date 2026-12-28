@@ -14,9 +14,9 @@ selectors:
         name: repair
       scope: run_id
 
-stacks:
+workflows:
   repair:
-    stack: williaumwu:::config0_yamls_repos::day2_repair
+    workflow: williaumwu:::config0_yamls_repos::day2_repair
     run_timeout: 7200
     selectors: [repair_group]
     arguments:

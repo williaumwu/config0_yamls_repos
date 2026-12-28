@@ -1,8 +1,8 @@
 # AI workflows acceptance network: a VPC whose private subnets reach the internet
-# through the auto-scaling NAT instance stack (aws_nat_inst_vpc, t3.nano class),
+# through the auto-scaling NAT instance workflow (aws_nat_inst_vpc, t3.nano class),
 # never a NAT gateway. Public subnets supply the public-subnet placement option.
-# Same composition as the vpc/ scenario: the nat stack reads the vpc resource
-# record through the vpc_vars selector, so it runs after the vpc stack writes back.
+# Same composition as the vpc/ scenario: the nat workflow reads the vpc resource
+# record through the vpc_vars selector, so it runs after the vpc workflow writes back.
 
 global:
   arguments:
@@ -28,9 +28,9 @@ selectors:
         area: network
         cloud: aws
 
-stacks:
+workflows:
   vpc:
-    stack: config0-hub:::aws_networking::aws_vpc_simple
+    workflow: config0-hub:::aws_networking::aws_vpc_simple
     labels:
       - general
       - infrastructure
@@ -47,7 +47,7 @@ stacks:
             - cloud_tags_hash
 
   nat:
-    stack: config0-hub:::aws_networking::aws_nat_inst_vpc
+    workflow: config0-hub:::aws_networking::aws_nat_inst_vpc
     labels:
       - general
       - infrastructure

@@ -15,27 +15,27 @@ for package in sorted((CODE / "src/packages").iterdir(), reverse=True):
         sys.path.insert(0, str(source if source.is_dir() else package))
 sys.path.insert(0, str(CODE / "src/services/aws/config0-saas-api"))
 
-from config0_saas_api.run_definition_lib.execution.runner import execute_stack_schedule  # noqa: E402
+from config0_saas_api.run_definition_lib.execution.runner import execute_workflow_schedule  # noqa: E402
 from config0_saas_api.run_definition_lib.models.schedule_rows import born_retries_by_job  # noqa: E402
 from config0_saas_api.run_definition_lib.yaml_parser_v2 import parse_config0_yaml_from_file  # noqa: E402
-from scan_stacks.stack_parser import introspect_stack  # noqa: E402
+from scan_workflows.workflow_parser import introspect_workflow  # noqa: E402
 
-RUN_PY = ROOT / "stacks/_config0_configs/run_modes_test/_files/run.py"
+RUN_PY = ROOT / "workflows/_config0_configs/run_modes_test/_files/run.py"
 FQN = "williaumwu:::config0_yamls_repos::run_modes_test"
 
 
 class TestRunModeFixtures(unittest.TestCase):
     def test_scan_captures_fixture_arguments(self) -> None:
-        result = introspect_stack(RUN_PY.read_text(), "run_modes_test")
+        result = introspect_workflow(RUN_PY.read_text(), "run_modes_test")
         self.assertTrue(result.success, result.error_message)
         self.assertEqual([var.key for var in result.required_vars], ["output_name"])
         self.assertEqual([var.key for var in result.optional_vars], ["fail", "dependency_name"])
         self.assertEqual(result.dependencies, [])
 
     def test_three_jobs_and_failure_only_handler(self) -> None:
-        captured = execute_stack_schedule(RUN_PY, {"asset_name": "run_modes_test"})
+        captured = execute_workflow_schedule(RUN_PY, {"asset_name": "run_modes_test"})
         self.assertIsNone(captured["error"])
-        self.assertEqual(captured["stack_type"], "class")
+        self.assertEqual(captured["workflow_type"], "class")
         by_job = {row["job"]: row for row in captured["schedules"]}
         self.assertEqual(list(by_job), ["produce", "consume", "handle_failure"])
         self.assertEqual(by_job["produce"]["on_success"], ["consume"])
@@ -71,7 +71,7 @@ class TestRunModeFixtures(unittest.TestCase):
                 for row, (name, dependencies, fail, dependency_name) in zip(rows, schedules, strict=True):
                     self.assertEqual(row["sched_name"], name)
                     content = row["sched_content"]
-                    self.assertEqual(content["stack_name"], FQN)
+                    self.assertEqual(content["workflow_name"], FQN)
                     self.assertEqual(row["dependencies"], dependencies)
                     self.assertEqual(content["arguments"].get("fail", False), fail)
                     self.assertEqual(content["arguments"].get("dependency_name"), dependency_name)

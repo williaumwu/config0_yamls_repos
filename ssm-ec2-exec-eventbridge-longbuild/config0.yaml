@@ -50,10 +50,10 @@ selectors:
         environment: dev
         purpose: ssm-ec2-exec-eventbridge-longbuild
 
-stacks:
+workflows:
   # Order 0: generate and record the story-owned EC2 key pair.
   story_key_pair:
-    stack: config0-hub:::aws::ec2_keypair
+    workflow: config0-hub:::aws::ec2_keypair
     labels:
       - general
       - infrastructure
@@ -63,7 +63,7 @@ stacks:
   # Order 1: create the story-owned VPC, subnets, and security groups. The
   # dependency makes the key-pair-to-VPC story chain explicit.
   story_vpc:
-    stack: config0-hub:::aws_networking::aws_vpc_simple
+    workflow: config0-hub:::aws_networking::aws_vpc_simple
     labels:
       - general
       - infrastructure
@@ -80,13 +80,13 @@ stacks:
           arguments:
             - cloud_tags_hash
 
-  # Order 2: create the Lambda-artifacts bucket (the install stack's own first
+  # Order 2: create the Lambda-artifacts bucket (the install workflow's own first
   # job, from s3_bucket), build the Lambda zips (CodeBuild), then create the
   # infra (terraform).
   ssm_v2_install:
-    stack: config0-hub:::aws::ssm_ec2_exec_eventbridge_install
+    workflow: config0-hub:::aws::ssm_ec2_exec_eventbridge_install
     # For the bucket, the padded build of up to 2100 and the deploy. The
-    # stack's own sum of 2520 is for the ordinary build.
+    # workflow's own sum of 2520 is for the ordinary build.
     run_timeout: 3900
     labels:
       - general
@@ -108,7 +108,7 @@ stacks:
   # Explicit dependencies hold the host until the story VPC and install record
   # are complete. story_vpc already depends on story_key_pair.
   ssm_test_host:
-    stack: config0-hub:::aws::aws_ec2_server
+    workflow: config0-hub:::aws::aws_ec2_server
     labels:
       - general
       - infrastructure

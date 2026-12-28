@@ -1,5 +1,5 @@
 # Nine workflows on the server of ai-workflows-mock-server. Every AI result is planted there.
-# Each stack is its own run. attempts-used-up, person-stop, person-silent, cancel-one-call and
+# Each workflow is its own run. attempts-used-up, person-stop, person-silent, cancel-one-call and
 # invalid-result end failed on purpose.
 #
 # No provider has a model named planted-results, so a real claude or pi should fail its call.
@@ -7,7 +7,7 @@ global:
   metadata:
     workflow:
       category: ai
-  # For every stack in this file. A stack with its own run_timeout keeps its own.
+  # For every workflow in this file. A workflow with its own run_timeout keeps its own.
   run_timeout: 7200
   arguments:
     aws_default_region: ap-northeast-1
@@ -94,10 +94,10 @@ selectors:
         name: mock-invalid
       scope: run_id
 
-stacks:
+workflows:
   # The check fails, fails and passes. Attempt 3's result feeds the next order.
   third-attempt:
-    stack: config0-hub:::aws::agent_attempts
+    workflow: config0-hub:::aws::agent_attempts
     selectors: [third_group]
     arguments:
       task_name: third
@@ -113,7 +113,7 @@ stacks:
 
   # The check fails twice and no attempt is left. The next order never starts.
   attempts-used-up:
-    stack: config0-hub:::aws::agent_attempts
+    workflow: config0-hub:::aws::agent_attempts
     selectors: [used_up_group]
     arguments:
       task_name: used-up
@@ -125,7 +125,7 @@ stacks:
 
   # Task one passes at attempt 1 and task two at attempt 2. Config0 cancels only the attempts neither needs.
   two-tasks:
-    stack: williaumwu:::config0_yamls_repos::ai_two_tasks
+    workflow: williaumwu:::config0_yamls_repos::ai_two_tasks
     selectors: [side_one_group, side_two_group]
     arguments:
       max_attempts: 3
@@ -139,7 +139,7 @@ stacks:
 
   # Attempt 1 fails a real build. Attempt 2 scores 3. Attempt 3 scores 9.
   build-and-judges:
-    stack: config0-hub:::aws::ai_task
+    workflow: config0-hub:::aws::ai_task
     # Three attempts of 10860 seconds at most, then one order: work 1800, build 1620, change 600,
     # two judges 3600, final judge 1800, record 240, ask 1200.
     run_timeout: 33420
@@ -153,9 +153,9 @@ stacks:
         {"type": "object", "required": ["summary"], "properties": {"summary": {"type": "string"}},
         "additionalProperties": false}
       checks: >-
-        [{"check_name": "build", "stack": "config0-hub:::aws::check_build", "arguments": {"build_timeout": 900,
+        [{"check_name": "build", "workflow": "config0-hub:::aws::check_build", "arguments": {"build_timeout": 900,
         "build_command": "grep -x 'right line' MOCK-BUILD.md || { echo 'FAIL: MOCK-BUILD.md has no right line'; exit 1; }"}},
-        {"check_name": "change", "stack": "config0-hub:::aws::check_attempt_change"}]
+        {"check_name": "change", "workflow": "config0-hub:::aws::check_attempt_change"}]
       review_adapter: pi
       review_model: openai/planted-results
       review_key_set_name: OPENAI_API_KEY
@@ -166,7 +166,7 @@ stacks:
 
   # Both reviews score 3. A person adds text to the task, then accepts attempt 2.
   person-brief:
-    stack: config0-hub:::aws::ai_task
+    workflow: config0-hub:::aws::ai_task
     # Attempt 1 takes 8640 seconds at most. Attempt 2 takes 8880, because it first puts the person's
     # text on the row for the reviewer. Then one order.
     run_timeout: 18720
@@ -185,7 +185,7 @@ stacks:
 
   # A person stops at attempt 1. Attempt 2 never starts.
   person-stop:
-    stack: config0-hub:::aws::ai_task
+    workflow: config0-hub:::aws::ai_task
     run_timeout: 18000
     selectors: [stop_group]
     arguments:
@@ -202,7 +202,7 @@ stacks:
 
   # Nobody answers in 300 seconds. The question ends timed_out.
   person-silent:
-    stack: config0-hub:::aws::ai_task
+    workflow: config0-hub:::aws::ai_task
     run_timeout: 18000
     selectors: [silent_group]
     arguments:
@@ -219,10 +219,10 @@ stacks:
 
   # Two calls run side by side. The tester cancels mock-cancel while mock-keep still runs.
   cancel-one-call:
-    stack: williaumwu:::config0_yamls_repos::ai_submit_check
+    workflow: williaumwu:::config0_yamls_repos::ai_submit_check
     selectors: [cancel_result, keep_result]
     arguments:
-      subnet_id: subnet-0df609094a0975441   # unused with hostname; the stack requires it
+      subnet_id: subnet-0df609094a0975441   # unused with hostname; the workflow requires it
       parallel_submits: true
       phase2complete_timeout: 1800
       task: Each call has its own task.
@@ -238,10 +238,10 @@ stacks:
 
   # The answer is a number where the schema wants text, and so is the repaired answer.
   invalid-result:
-    stack: williaumwu:::config0_yamls_repos::ai_submit_check
+    workflow: williaumwu:::config0_yamls_repos::ai_submit_check
     selectors: [invalid_result]
     arguments:
-      subnet_id: subnet-0df609094a0975441   # unused with hostname; the stack requires it
+      subnet_id: subnet-0df609094a0975441   # unused with hostname; the workflow requires it
       task: "mock-invalid: answer in text."
       task_schema: *answer_schema
       calls: >-

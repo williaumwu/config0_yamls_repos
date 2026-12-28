@@ -14,9 +14,9 @@ labels:
     product: vpc
     area: network
 
-stacks:
+workflows:
   vpc_hub:
-    stack: config0-hub:::aws_networking::aws_vpc_simple
+    workflow: config0-hub:::aws_networking::aws_vpc_simple
     labels:
       - general
       - infrastructure
@@ -33,7 +33,7 @@ stacks:
             - cloud_tags_hash
 
   vpc_second:
-    stack: config0-hub:::aws_networking::aws_vpc_simple
+    workflow: config0-hub:::aws_networking::aws_vpc_simple
     labels:
       - general
       - infrastructure

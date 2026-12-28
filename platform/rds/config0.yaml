@@ -17,9 +17,9 @@
 
 platform: config0-hub:::devops-solutions::platform-eval-config0
 
-stacks:
+workflows:
   rds:
-    stack_alias: aws_rds
+    workflow_alias: aws_rds
     arguments:
       rds_name: eval-config0-platform-rds
       db_name: app

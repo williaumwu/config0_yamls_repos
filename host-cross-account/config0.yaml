@@ -1,5 +1,5 @@
 # CON-23 live proof: a host order aimed at a connected (second) AWS account.
-# Hub (570017720022) holds the tmp bucket the done-marker lives in; every stack
+# Hub (570017720022) holds the tmp bucket the done-marker lives in; every workflow
 # below creates its resources in the connected account 604227045267 by naming
 # the connection gitops-second. Smallest chain that ends in one host order:
 # key pair, executor install, VPC plus the nano NAT instance (no NAT gateway,
@@ -47,9 +47,9 @@ selectors:
         environment: dev
         purpose: host-xacct
 
-stacks:
+workflows:
   key_pair:
-    stack: config0-hub:::aws::ec2_keypair
+    workflow: config0-hub:::aws::ec2_keypair
     labels:
       - general
       - infrastructure
@@ -60,7 +60,7 @@ stacks:
 
   # Creates the Lambda-artifacts bucket (s3_bucket) in the connected account.
   ssm_executor_install:
-    stack: config0-hub:::aws::ssm_ec2_exec_eventbridge_install
+    workflow: config0-hub:::aws::ssm_ec2_exec_eventbridge_install
     labels:
       - general
       - infrastructure
@@ -72,7 +72,7 @@ stacks:
       - name: gitops-second
 
   vpc:
-    stack: config0-hub:::aws_networking::aws_vpc_simple
+    workflow: config0-hub:::aws_networking::aws_vpc_simple
     labels:
       - general
       - infrastructure
@@ -94,9 +94,9 @@ stacks:
       - name: gitops-second
 
   # The NAT instance for the private subnet, in the connected account too; it
-  # reads the VPC record through network_vars, so it runs after the vpc stack.
+  # reads the VPC record through network_vars, so it runs after the vpc workflow.
   nat:
-    stack: config0-hub:::aws_networking::aws_nat_inst_vpc
+    workflow: config0-hub:::aws_networking::aws_nat_inst_vpc
     labels:
       - general
       - infrastructure
@@ -114,7 +114,7 @@ stacks:
       - name: gitops-second
 
   server:
-    stack: config0-hub:::aws::aws_ec2_server
+    workflow: config0-hub:::aws::aws_ec2_server
     labels:
       - general
       - infrastructure
@@ -148,7 +148,7 @@ stacks:
 
   # The host order: Docker over the SSM executor, in the connected account.
   host_config:
-    stack: config0-hub:::ubuntu::docker_host_config
+    workflow: config0-hub:::ubuntu::docker_host_config
     labels:
       - general
       - infrastructure

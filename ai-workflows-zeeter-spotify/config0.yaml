@@ -12,9 +12,9 @@ zeeter_group:
     keys:
       name: zeeter
 
-stacks:
+workflows:
   task:
-    stack: config0-hub:::aws::scope_before_draft
+    workflow: config0-hub:::aws::scope_before_draft
     selectors: [zeeter_group]
     arguments:
       hostname: agent-zeeter

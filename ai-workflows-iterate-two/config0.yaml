@@ -15,9 +15,9 @@ iterate_group:
     keys:
       name: iterate
 
-stacks:
+workflows:
   task:
-    stack: config0-hub:::aws::ai_task_per_run
+    workflow: config0-hub:::aws::ai_task_per_run
     run_timeout: 63900
     selectors:
       - iterate_group

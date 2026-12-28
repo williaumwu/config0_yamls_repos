@@ -38,9 +38,9 @@ notes_group:
     keys:
       name: notes
 
-stacks:
+workflows:
   attempts:
-    stack: config0-hub:::aws::agent_attempts_per_run
+    workflow: config0-hub:::aws::agent_attempts_per_run
     selectors:
       - readme_group
       - notes_group

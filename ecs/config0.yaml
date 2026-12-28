@@ -1,7 +1,7 @@
 # CON-11 access requests - the target for the `ecs` kind: an ECS Fargate
 # service with ECS Exec on, in its own VPC.
 #
-# Needs the aws publish that adds the aws_ecs_service stack and the
+# Needs the aws publish that adds the aws_ecs_service workflow and the
 # ecs_service execgroup.
 #
 # One self-contained run in ap-northeast-1, rds-iam/ shape without the host:
@@ -41,7 +41,7 @@ selectors:
         region: ap-northeast-1
         cloud: aws
 
-  # sg_vars matches the security_group record the VPC stack's aws_sg substack
+  # sg_vars matches the security_group record the VPC workflow's aws_sg subworkflow
   # writes - a SEPARATE record from the VPC; api_sg_id is on it.
   sg_vars:
     match:
@@ -53,13 +53,13 @@ selectors:
         area: network
         cloud: aws
 
-stacks:
+workflows:
   # Order 0: the scenario VPC. Private-subnet egress is the auto-scaling nano
-  # NAT instance stack below, never a NAT gateway, and no SSM interface
+  # NAT instance workflow below, never a NAT gateway, and no SSM interface
   # endpoints: with NAT egress the no-public-IP task reaches SSM's public
   # endpoints (the test-network rule, 2026-11-02).
   vpc:
-    stack: config0-hub:::aws_networking::aws_vpc_simple
+    workflow: config0-hub:::aws_networking::aws_vpc_simple
     labels:
       - general
       - infrastructure_network
@@ -77,9 +77,9 @@ stacks:
             - cloud_tags_hash
 
   # Order 0b: the NAT instance (t3.nano class) for the private subnets; it
-  # reads the VPC record through network_vars, so it runs after the vpc stack.
+  # reads the VPC record through network_vars, so it runs after the vpc workflow.
   nat:
-    stack: config0-hub:::aws_networking::aws_nat_inst_vpc
+    workflow: config0-hub:::aws_networking::aws_nat_inst_vpc
     labels:
       - general
       - infrastructure_network
@@ -94,10 +94,10 @@ stacks:
     selectors:
       - network_vars
 
-  # Order 1: the cluster and one nginx Fargate task (the stack defaults),
+  # Order 1: the cluster and one nginx Fargate task (the workflow defaults),
   # in the private subnets and the api security group.
   ecs:
-    stack: config0-hub:::aws::aws_ecs_service
+    workflow: config0-hub:::aws::aws_ecs_service
     labels:
       - general
       - infrastructure_compute

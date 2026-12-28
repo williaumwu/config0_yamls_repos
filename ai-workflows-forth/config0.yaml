@@ -13,9 +13,9 @@ forth_group:
     keys:
       name: forth
 
-stacks:
+workflows:
   task:
-    stack: config0-hub:::aws::ai_task
+    workflow: config0-hub:::aws::ai_task
     run_timeout: 27000
     selectors: [forth_group]
     arguments:
@@ -27,7 +27,7 @@ stacks:
       task_name: forth
       result_selector: forth_group
       checks: >-
-        [{"check_name":"forth","stack":"config0-hub:::aws::forth_check","arguments":{
+        [{"check_name":"forth","workflow":"config0-hub:::aws::forth_check","arguments":{
         "repository_url":"https://github.com/williaumwu/config0-forth-trial-1",
         "repository_credential_set_name":"ACCEPTANCE_REPO_TOKEN"}}]
       # Adapted prompt. Every style uses this exact task value.

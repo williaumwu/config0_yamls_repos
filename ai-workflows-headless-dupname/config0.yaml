@@ -26,15 +26,15 @@ selectors:
         name: dup-b
       scope: run_id
 
-stacks:
+workflows:
   dup:
-    stack: williaumwu:::config0_yamls_repos::ai_submit_check
+    workflow: williaumwu:::config0_yamls_repos::ai_submit_check
     selectors:
       - dup_a
       - dup_b
     arguments:
       hostname: agent-perm2
-      subnet_id: subnet-0df609094a0975441   # unused with hostname; the stack requires it
+      subnet_id: subnet-0df609094a0975441   # unused with hostname; the workflow requires it
       repository_url: https://github.com/williaumwu/config0-ai-workflows-acceptance
       branch: acceptance
       repository_credential_set_name: ACCEPTANCE_REPO_TOKEN

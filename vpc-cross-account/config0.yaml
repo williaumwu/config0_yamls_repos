@@ -12,7 +12,7 @@ labels:
     area: network
 
 # Explicit selectors section — vpc_vars matches the vpc resource record written
-# by the `vpc` stack below; the nat stack reads vpc_id/public_subnet_ids/
+# by the `vpc` workflow below; the nat workflow reads vpc_id/public_subnet_ids/
 # private_route_table_id off it. filter.resource_type narrows away the separate
 # security_group record that carries the same labels.
 selectors:
@@ -26,9 +26,9 @@ selectors:
         area: network
         cloud: aws
 
-stacks:
+workflows:
   vpc:
-    stack: config0-hub:::aws_networking::aws_vpc_simple
+    workflow: config0-hub:::aws_networking::aws_vpc_simple
     labels:
       - general
       - infrastructure
@@ -50,13 +50,13 @@ stacks:
           role: cross
 
   nat:
-    stack: config0-hub:::aws_networking::aws_nat_inst_vpc
+    workflow: config0-hub:::aws_networking::aws_nat_inst_vpc
     labels:
       - general
       - infrastructure
-    # explicit stack-level dependency (config0.yaml `dependencies:` key) — the
-    # nat stack's selectors read the vpc resource record, so it must run after
-    # the vpc stack writes back in this same run.
+    # explicit workflow-level dependency (config0.yaml `dependencies:` key) — the
+    # nat workflow's selectors read the vpc resource record, so it must run after
+    # the vpc workflow writes back in this same run.
     dependencies:
       - vpc
     arguments:

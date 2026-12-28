@@ -5,9 +5,9 @@ global:
       category: ai
   arguments:
     aws_default_region: ap-northeast-1
-stacks:
+workflows:
   host:
-    stack: config0-hub:::aws::agent_server
+    workflow: config0-hub:::aws::agent_server
     run_timeout: 3600
     inputvars:
       - reference: tailscale_admin

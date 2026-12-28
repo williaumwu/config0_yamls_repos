@@ -31,9 +31,9 @@ selectors:
         name: keep-b
       scope: run_id
 
-stacks:
+workflows:
   cancel:
-    stack: williaumwu:::config0_yamls_repos::ai_submit_check
+    workflow: williaumwu:::config0_yamls_repos::ai_submit_check
     selectors:
       - cancel_a
       - keep_b

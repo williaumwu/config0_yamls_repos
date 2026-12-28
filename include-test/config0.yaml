@@ -15,7 +15,7 @@ labels:
     area: network
 
 # Explicit selectors section — vpc_vars matches the vpc resource record written
-# by the `vpc` stack below; the nat stack reads vpc_id/public_subnet_ids/
+# by the `vpc` workflow below; the nat workflow reads vpc_id/public_subnet_ids/
 # private_route_table_id off it. filter.resource_type narrows away the separate
 # security_group record that carries the same labels.
 selectors:
@@ -29,9 +29,9 @@ selectors:
         area: network
         cloud: aws
 
-stacks:
+workflows:
   vpc:
-    stack: config0-hub:::aws_networking::aws_vpc_simple
+    workflow: config0-hub:::aws_networking::aws_vpc_simple
     labels:
       - general
       - infrastructure

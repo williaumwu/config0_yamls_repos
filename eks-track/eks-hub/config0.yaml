@@ -39,9 +39,9 @@ selectors:
         area: network
         cloud: aws
 
-stacks:
+workflows:
   eks:
-    stack: config0-hub:::aws_eks::aws_eks
+    workflow: config0-hub:::aws_eks::aws_eks
     labels:
       - general
       - infrastructure

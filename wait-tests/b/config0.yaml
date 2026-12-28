@@ -8,9 +8,9 @@ labels:
     environment: dev
     purpose: wait-tests
 
-stacks:
+workflows:
   wait:
-    stack: config0-hub:::config0_core::wait_test
+    workflow: config0-hub:::config0_core::wait_test
     labels:
       - general
     arguments:

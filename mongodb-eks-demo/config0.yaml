@@ -1,13 +1,13 @@
-# One mongodb_eks stack in eu-west-1: a 3-node MongoDB replica set on EC2 and an
+# One mongodb_eks workflow in eu-west-1: a 3-node MongoDB replica set on EC2 and an
 # EKS cluster in an existing network. network_vars and sg_vars find that network's
 # vpc and security_group records under purpose: config0. Rewritten in v2 from the
 # old-format env-sql/config0-mongodb-eks-demo.yml.
 #
 # envnosql-track/ and platform/env-nosql/ run mongodb_eks inside env_nosql, which
-# brings its own network substack. This one runs mongodb_eks alone and reads a
+# brings its own network subworkflow. This one runs mongodb_eks alone and reads a
 # network that is already there. The MongoDB login comes from the input-variable
 # set mongodb-admin (keys DB_ADMIN_USER and DB_ADMIN_PASSWORD), which the user
-# creates first. The stack names the set under inputvars: and its two keys.
+# creates first. The workflow names the set under inputvars: and its two keys.
 #
 # PRECONDITION: env-sql/config0.yaml (story 05, purpose: config0, eu-west-1) has
 # run and its network is still up. It is the only config that writes the vpc and
@@ -18,7 +18,7 @@
 # install_name server-euw1) must already be there. keypair_vars and install_vars
 # read its records, and mongodb_eks configures the replicas over its SSM executor.
 #
-# No eks_node_role_arn: the aws_eks_nodegroup substack reads the node role off
+# No eks_node_role_arn: the aws_eks_nodegroup subworkflow reads the node role off
 # the eks record of its own cluster, as in envnosql-track/.
 
 global:
@@ -64,9 +64,9 @@ selectors:
         purpose: server-configuration
         region: eu-west-1
 
-stacks:
+workflows:
   mongodb-eks:
-    stack: config0-hub:::devops-solutions::mongodb_eks
+    workflow: config0-hub:::devops-solutions::mongodb_eks
     labels:
       - general
     inputvars:
