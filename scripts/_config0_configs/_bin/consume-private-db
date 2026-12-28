@@ -1,0 +1,67 @@
+#!/usr/bin/env python3
+"""Pilot consumer. Read the result and record a receipt. Never deploy a draft."""
+import hashlib
+import json
+import re
+from os import environ as env
+
+
+def consume(call, envelope):
+    if (call["status"] != "succeeded" or envelope["status"] != "succeeded"
+            or envelope["trigger_id"] != call["trigger_id"]):
+        raise ValueError("Failed or unrelated draft")
+    step, = envelope["steps"]
+    if step["status"] != "succeeded":
+        raise ValueError("Draft step failed")
+    output = json.loads(step["output"])
+    return receipt(output, call["result_ref"])
+
+
+def receipt(output, result_ref):
+    """Check the pilot's literal resource arguments without running the draft."""
+    environment = output["environment"]
+    hcl = output["terraform"]
+    resources = re.findall(r'(?m)^[ \t]*resource\s+"([^"]+)"\s+"[^"]+"\s*\{', hcl)
+    if environment not in ("development", "staging") or resources != ["aws_db_instance"]:
+        raise ValueError("Expected one database for the chosen environment")
+    body = re.search(r'(?ms)^[ \t]*resource\s+"aws_db_instance"\s+"[^"]+"\s*\{(.*?)^[ \t]*\}', hcl)
+    if not body:
+        raise ValueError("Missing database block")
+    args = re.findall(r"(?m)^[ \t]*(\w+)[ \t]*=[ \t]*([^\n]+)", body[1])
+    fields = {key: value.strip() for key, value in args}
+    expected = {"engine": '"postgres"', "publicly_accessible": "false",
+                "manage_master_user_password": "true", "storage_encrypted": "true",
+                "db_subnet_group_name": "var.private_db_subnet_group_name"}
+    if (len(args) != len(fields) or "password" in fields or "password_wo" in fields
+            or not re.fullmatch(r'"[a-zA-Z0-9-]*' + environment + r'[a-zA-Z0-9-]*"', fields["identifier"])
+            or any(fields.get(k) != v for k, v in expected.items())):
+        raise ValueError("Expected a private, encrypted PostgreSQL draft for the chosen environment")
+    return {"environment":environment, "result_ref":result_ref,
+            "sha256":hashlib.sha256(hcl.encode()).hexdigest()}
+
+
+def main():
+    import boto3
+    from config0_aws.s3 import strip_s3_uri
+    from config0_qhost_client import QHostClient
+    from config0_stack_runtime.run_store import write_entry
+
+    client = QHostClient.from_run_token(env["QHOST_URL"],env["QHOST_JWT_TOKEN"])
+    row, = client.list_resources(client.owner_id, resource_type="agent_result",
+                                 name=env["CALL_NAME"],match={"run_id":env["RUN_ID"]})
+    call = row["data"]
+    if call["status"] != "succeeded" or not call.get("result_ref"):
+        raise ValueError("Missing successful draft")
+    bucket,key = strip_s3_uri(call["result_ref"])
+    s3 = boto3.client("s3", region_name=env["AWS_DEFAULT_REGION"],
+                      aws_access_key_id=env["CONFIG0_TARGET_AWS_ACCESS_KEY_ID"],
+                      aws_secret_access_key=env["CONFIG0_TARGET_AWS_SECRET_ACCESS_KEY"],
+                      aws_session_token=env["CONFIG0_TARGET_AWS_SESSION_TOKEN"])
+    envelope = json.loads(s3.get_object(Bucket=bucket, Key=key)["Body"].read())
+    receipt = consume(call, envelope)
+    write_entry(env["RUN_ID"], ["draft",env["CALL_NAME"]],receipt,env=env)
+    print("Consumed private Terraform draft",receipt["environment"],receipt["sha256"])
+
+
+if __name__ == "__main__":
+    main()

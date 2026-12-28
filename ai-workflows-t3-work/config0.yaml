@@ -1,0 +1,50 @@
+global:
+  metadata:
+    workflow:
+      category: ai
+  arguments:
+    aws_default_region: ap-northeast-1
+    submission:
+      hostname: node-fixture
+      artifact_prefix: s3://config0-tmp-fixture/ai-acceptance/node-fixture/
+      adapter: t3
+      model: openai/gpt-6.3-astra
+      key_set_name: OPENAI_API_KEY
+      repository_url: https://github.com/config0-hub/aws_storage
+      branch: main
+      dialogue: false
+      max_turns: 40
+      max_budget_usd: 5
+      phase2complete_timeout: 3600
+      task: Draft Terraform for one AWS RDS PostgreSQL database in ap-northeast-1.
+        First call ask_user exactly once with question "Which environment and database
+        access should I use?" and choices ["development, private database only", "staging,
+        private database only"]. Wait for the selection in T3. Use both the environment
+        and access requirement from that answer. Do not guess or continue if the selection
+        is dismissed. Submit only the selected environment name before the comma as
+        environment and the Terraform HCL string as terraform via t3_submit_output.
+        Include one aws_db_instance with a literal identifier containing the selected
+        environment, engine = "postgres", manage_master_user_password = true and storage_encrypted
+        = true. For the selected "private database only" requirement set publicly_accessible
+        = false and db_subnet_group_name = var.private_db_subnet_group_name. Write
+        each argument on its own line. No credentials, other tools, files, changes,
+        deployment or apply. Stop after submission.
+      task_schema: '{"type":"object","additionalProperties":false,"required":["environment","terraform"],
+        "properties":{"environment":{"type":"string","enum":["development","staging"]},
+        "terraform":{"type":"string","minLength":30}}}'
+stacks:
+  draft_a:
+    stack: williaumwu:::config0_yamls_repos::private_db_draft
+    run_timeout: 7200
+    arguments:
+      call_name: private-db-a
+  draft_b:
+    stack: williaumwu:::config0_yamls_repos::private_db_draft
+    run_timeout: 7200
+    arguments:
+      call_name: private-db-b
+  draft_c:
+    stack: williaumwu:::config0_yamls_repos::private_db_draft
+    run_timeout: 7200
+    arguments:
+      call_name: private-db-c

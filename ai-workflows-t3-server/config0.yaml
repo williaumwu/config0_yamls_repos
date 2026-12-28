@@ -1,0 +1,24 @@
+# Offline placement. Assemble both files together before use.
+global:
+  metadata:
+    workflow:
+      category: ai
+  arguments:
+    aws_default_region: ap-northeast-1
+stacks:
+  host:
+    stack: config0-hub:::aws::agent_server
+    run_timeout: 3600
+    inputvars:
+      - reference: tailscale_admin
+    arguments:
+      hostname: node-fixture
+      subnet_id: subnet-00000000000000000
+      public_subnet: true
+      lifetime: permanent
+      instance_type: t3.large
+      max_concurrent: 2
+      tailscale_enabled: true
+      t3_enabled: true
+      key_set_names: OPENAI_API_KEY
+      artifact_prefix: s3://config0-tmp-fixture/ai-acceptance/node-fixture/
