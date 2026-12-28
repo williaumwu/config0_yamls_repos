@@ -1,4 +1,4 @@
-# Story 109 - deploy the self-contained env_nosql multistack through the PLATFORM path
+# Story 109 - deploy the self-contained env_nosql workflow through the PLATFORM path
 # (story 09 via platform definition), the NoSQL twin of story 105.
 #
 # The catalogue pre-sets every piece of cross-resource wiring - vpc_id, vpc_name,
@@ -26,9 +26,9 @@
 
 platform: config0-hub:::devops-solutions::platform-eval-config0
 
-stacks:
+workflows:
   env_3tier_nosql:
-    stack_alias: env_nosql
+    workflow_alias: env_nosql
     inputvars:
       - reference: mongodb-admin
     arguments:

@@ -40,9 +40,9 @@ selectors:
       keys:
         name: ssm_ec2_exec_eventbridge-ap-northeast-1
 
-stacks:
+workflows:
   docker_security_group:
-    stack: williaumwu:::config0_yamls_repos::day1_docker_sg
+    workflow: williaumwu:::config0_yamls_repos::day1_docker_sg
     labels:
       - general
       - infrastructure
@@ -51,14 +51,14 @@ stacks:
     selectors:
       - network_vars
   story_key_pair:
-    stack: config0-hub:::aws::ec2_keypair
+    workflow: config0-hub:::aws::ec2_keypair
     labels:
       - general
       - infrastructure
     arguments:
       key_name: ssm-host-docker
   ssm_docker_host:
-    stack: config0-hub:::aws::aws_ec2_server
+    workflow: config0-hub:::aws::aws_ec2_server
     labels:
       - general
       - infrastructure
@@ -89,7 +89,7 @@ stacks:
           arguments:
             - cloud_tags_hash
   docker_host_config:
-    stack: config0-hub:::ubuntu::docker_host_config
+    workflow: config0-hub:::ubuntu::docker_host_config
     labels:
       - general
       - infrastructure
@@ -99,7 +99,7 @@ stacks:
       hostname: ssm-host-docker-01
       install_name: ap-northeast-1
   docker_check:
-    stack: williaumwu:::config0_yamls_repos::day1_docker_check
+    workflow: williaumwu:::config0_yamls_repos::day1_docker_check
     labels: [general]
     dependencies: [docker_host_config]
     arguments:

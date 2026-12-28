@@ -2,9 +2,9 @@ global:
   arguments:
     aws_default_region: ap-northeast-1
 
-stacks:
+workflows:
   trial:
-    stack: "github::::williaumwu:::config0-e2e-authoring::run_definition_trial:1"
+    workflow: "github::::williaumwu:::config0-e2e-authoring::run_definition_trial:1"
     arguments:
       fixture: "accept"
       trial_sources:

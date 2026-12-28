@@ -2,12 +2,12 @@ global:
   arguments:
     aws_default_region: eu-west-1
 
-# Story 05 - self-contained multistack. env_sql's `network` substack builds its own
+# Story 05 - self-contained workflow. env_sql's `network` subworkflow builds its own
 # sql-vpc (+ subnets, route tables, security groups, network_vars_set, NAT instance),
 # then `rds_eks` builds the RDS + EKS. purpose: config0 namespaces these resources
 # apart from the eval-config0 stories. The selectors below query env_sql's OWN
 # in-run resources (skip-and-leave at Python mint, resolve at Go dispatch after the
-# network substack writes them back).
+# network subworkflow writes them back).
 labels:
   general:
     environment: dev
@@ -34,9 +34,9 @@ selectors:
       expect:
         optional: true
 
-stacks:
+workflows:
   env_3tier:
-    stack: config0-hub:::devops-solutions::env_sql
+    workflow: config0-hub:::devops-solutions::env_sql
     labels:
       - general
     arguments:

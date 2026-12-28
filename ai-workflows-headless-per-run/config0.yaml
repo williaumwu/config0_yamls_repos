@@ -2,8 +2,8 @@
 # per-run server (agent_submit_per_run), then the chain removes the server.
 #
 # claude runs first; pi depends on it, so the completion-triggered dispatch starts
-# pi in its own run (its own server ai-<run id>). Each stack runs on its own
-# frozen run_timeout (7200 from the stack, 6600 from this file, step 5 reads both).
+# pi in its own run (its own server ai-<run id>). Each workflow runs on its own
+# frozen run_timeout (7200 from the workflow, 6600 from this file, step 5 reads both).
 #
 # Placement (attempt 2): agent_submit_per_run takes public_subnet since found-issues
 # batch 2, so the per-run servers sit on the public subnet with the internet gateway
@@ -38,9 +38,9 @@ global:
       "properties": {"function_name": {"type": "string"}, "greeting": {"type": "string"}},
       "additionalProperties": false}
 
-stacks:
+workflows:
   claude:
-    stack: config0-hub:::aws::agent_submit_per_run
+    workflow: config0-hub:::aws::agent_submit_per_run
     arguments:
       call_name: claude-greeting
       adapter: claude
@@ -48,7 +48,7 @@ stacks:
       key_set_name: CLAUDE_CODE_OAUTH_TOKEN
 
   pi:
-    stack: config0-hub:::aws::agent_submit_per_run
+    workflow: config0-hub:::aws::agent_submit_per_run
     run_timeout: 6600
     dependencies:
       - claude

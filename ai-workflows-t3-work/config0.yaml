@@ -32,19 +32,19 @@ global:
       task_schema: '{"type":"object","additionalProperties":false,"required":["environment","terraform"],
         "properties":{"environment":{"type":"string","enum":["development","staging"]},
         "terraform":{"type":"string","minLength":30}}}'
-stacks:
+workflows:
   draft_a:
-    stack: williaumwu:::config0_yamls_repos::private_db_draft
+    workflow: williaumwu:::config0_yamls_repos::private_db_draft
     run_timeout: 7200
     arguments:
       call_name: private-db-a
   draft_b:
-    stack: williaumwu:::config0_yamls_repos::private_db_draft
+    workflow: williaumwu:::config0_yamls_repos::private_db_draft
     run_timeout: 7200
     arguments:
       call_name: private-db-b
   draft_c:
-    stack: williaumwu:::config0_yamls_repos::private_db_draft
+    workflow: williaumwu:::config0_yamls_repos::private_db_draft
     run_timeout: 7200
     arguments:
       call_name: private-db-c

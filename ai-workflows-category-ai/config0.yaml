@@ -17,9 +17,9 @@ labels:
     product: vpc
     area: network
 
-stacks:
+workflows:
   vpc:
-    stack: config0-hub:::aws_networking::aws_vpc_simple
+    workflow: config0-hub:::aws_networking::aws_vpc_simple
     labels:
       - general
       - infrastructure

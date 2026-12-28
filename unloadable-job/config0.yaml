@@ -5,6 +5,6 @@
 global:
   arguments:
     aws_default_region: ap-northeast-1
-stacks:
+workflows:
   unloadable:
-    stack: williaumwu:::config0_yamls_repos::unloadable_job_test
+    workflow: williaumwu:::config0_yamls_repos::unloadable_job_test

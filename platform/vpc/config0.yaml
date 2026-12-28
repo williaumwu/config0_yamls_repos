@@ -1,8 +1,8 @@
 # Story 102 - deploy a VPC through the PLATFORM path.
 #
 # The developer opts into a platform with the top-level `platform:` key and then
-# names a child of that platform's frozen catalogue with `stack_alias:` instead
-# of an inline `stack:` FQN. The platform owns aws_default_region and
+# names a child of that platform's frozen catalogue with `workflow_alias:` instead
+# of an inline `workflow:` FQN. The platform owns aws_default_region and
 # cloud_tags_hash for this child, plus its labels, selectors and inputvars - they
 # come from the catalogue, not from here. Setting a platform-owned key in this
 # file (in `arguments:` or in a `global: arguments:` block) is an error.
@@ -16,9 +16,9 @@ labels:
     environment: dev
     purpose: eval-config0
 
-stacks:
+workflows:
   vpc:
-    stack_alias: aws_vpc_simple
+    workflow_alias: aws_vpc_simple
     labels:
       - general
     arguments:

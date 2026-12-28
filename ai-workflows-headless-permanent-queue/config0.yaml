@@ -6,7 +6,7 @@
 # The card server agent-perm2 (Add server on the AI workflows card, public subnet,
 # artifact prefix s3://config0-tmp-62635338/ai-acceptance/permanent/, key_set_names
 # with ACCEPTANCE_REPO_TOKEN so it may clone the private repository) was created after
-# the phase 4 publish, so its first boot installed the runner daemon. The test stack
+# the phase 4 publish, so its first boot installed the runner daemon. The test workflow
 # ai_submit_check in its existing-hostname mode puts three submit calls under one
 # parallel anchor; a t3.micro has 2 vCPUs, so the daemon runs one order at a time and
 # the others wait in the queue, spending their own deadline (fixed at each FIRE). Then
@@ -43,9 +43,9 @@ selectors:
         name: permq-call-3
       scope: run_id
 
-stacks:
+workflows:
   perm:
-    stack: williaumwu:::config0_yamls_repos::ai_submit_check
+    workflow: williaumwu:::config0_yamls_repos::ai_submit_check
     run_timeout: 5400
     selectors:
       - permq_1
@@ -53,7 +53,7 @@ stacks:
       - permq_3
     arguments:
       hostname: agent-perm2
-      subnet_id: subnet-0df609094a0975441   # unused with hostname; the stack requires it
+      subnet_id: subnet-0df609094a0975441   # unused with hostname; the workflow requires it
       parallel_submits: true
       repository_url: https://github.com/williaumwu/config0-ai-workflows-acceptance
       branch: acceptance

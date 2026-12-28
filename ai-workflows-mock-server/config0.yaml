@@ -12,9 +12,9 @@ global:
     aws_default_region: ap-northeast-1
     hostname: agent-mock
 
-stacks:
+workflows:
   server:
-    stack: config0-hub:::aws::agent_server
+    workflow: config0-hub:::aws::agent_server
     run_timeout: 3600
     arguments:
       lifetime: permanent
@@ -24,7 +24,7 @@ stacks:
       artifact_prefix: s3://config0-tmp-62635338/ai-acceptance/mock/
       key_set_names: CLAUDE_CODE_OAUTH_TOKEN,OPENAI_API_KEY,ACCEPTANCE_REPO_TOKEN
   programs:
-    stack: config0-hub:::aws::mock_agent_programs
+    workflow: config0-hub:::aws::mock_agent_programs
     dependencies:
       - server
     arguments:

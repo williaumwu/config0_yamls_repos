@@ -7,12 +7,12 @@ labels:
     environment: dev
     purpose: ssm-ec2-exec-eventbridge
 
-stacks:
-  # Order 0: create the Lambda-artifacts bucket (the install stack's own first
+workflows:
+  # Order 0: create the Lambda-artifacts bucket (the install workflow's own first
   # job, from s3_bucket), build the Lambda zips (CodeBuild), then create the
   # infra (terraform).
   ssm_v2_install:
-    stack: config0-hub:::aws::ssm_ec2_exec_eventbridge_install
+    workflow: config0-hub:::aws::ssm_ec2_exec_eventbridge_install
     labels:
       - general
     arguments:

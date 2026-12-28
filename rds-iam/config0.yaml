@@ -2,12 +2,12 @@
 # with IAM database authentication ON, plus a host in the database's VPC.
 #
 # iam_database_authentication_enabled needs the aws_storage publish that adds
-# that input to the aws_rds stack; before that publish the stack does not
+# that input to the aws_rds workflow; before that publish the workflow does not
 # parse it.
 #
 # Differences from rds/: one self-contained run in ap-northeast-1 (its own
 # VPC, not a separate vpc/ run), and config0-hub:::aws_storage::aws_rds
-# (the hub stack vpc-rds-multistack/ uses).
+# (the hub workflow vpc-rds-multistack/ uses).
 #
 # rds_access runs its user script on a `server` row in the database's VPC.
 # A grant on this database passes host: rds-iam-host-01 and
@@ -48,7 +48,7 @@ selectors:
         region: ap-northeast-1
         cloud: aws
 
-  # sg_vars matches the security_group record the VPC stack's aws_sg substack
+  # sg_vars matches the security_group record the VPC workflow's aws_sg subworkflow
   # writes - a SEPARATE record from the VPC; db_sg_id and api_sg_id are on it.
   sg_vars:
     match:
@@ -76,13 +76,13 @@ selectors:
         purpose: server-configuration
         region: ap-northeast-1
 
-stacks:
+workflows:
   # Order 0: the scenario VPC. Private-subnet egress is the auto-scaling nano
-  # NAT instance stack below, never a NAT gateway, and no SSM interface
+  # NAT instance workflow below, never a NAT gateway, and no SSM interface
   # endpoints: with NAT egress the no-public-IP host reaches SSM's public
   # endpoints (the test-network rule, 2026-11-02).
   vpc:
-    stack: config0-hub:::aws_networking::aws_vpc_simple
+    workflow: config0-hub:::aws_networking::aws_vpc_simple
     labels:
       - general
       - infrastructure_network
@@ -100,9 +100,9 @@ stacks:
             - cloud_tags_hash
 
   # Order 0b: the NAT instance (t3.nano class) for the private subnets; it
-  # reads the VPC record through network_vars, so it runs after the vpc stack.
+  # reads the VPC record through network_vars, so it runs after the vpc workflow.
   nat:
-    stack: config0-hub:::aws_networking::aws_nat_inst_vpc
+    workflow: config0-hub:::aws_networking::aws_nat_inst_vpc
     labels:
       - general
       - infrastructure_network
@@ -119,7 +119,7 @@ stacks:
 
   # Order 1: the database, as in rds/, with IAM database authentication on.
   rds:
-    stack: config0-hub:::aws_storage::aws_rds
+    workflow: config0-hub:::aws_storage::aws_rds
     labels:
       - general
       - infrastructure_database
@@ -151,7 +151,7 @@ stacks:
   # shape. It sits in the api security group, which the database group admits
   # on every port, so the rds-access-user script reaches 3306.
   rds_iam_host:
-    stack: config0-hub:::aws::aws_ec2_server
+    workflow: config0-hub:::aws::aws_ec2_server
     labels:
       - general
       - infrastructure_compute

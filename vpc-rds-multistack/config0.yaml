@@ -33,9 +33,9 @@ sg_vars:
       area: network
       cloud: aws
 
-stacks:
+workflows:
   vpc:
-    stack: config0-hub:::aws_networking::aws_vpc_simple
+    workflow: config0-hub:::aws_networking::aws_vpc_simple
     labels:
       - general
       - infrastructure
@@ -51,7 +51,7 @@ stacks:
           arguments:
             - cloud_tags_hash
   rds:
-    stack: config0-hub:::aws_storage::aws_rds
+    workflow: config0-hub:::aws_storage::aws_rds
     labels:
       - general
       - infrastructure

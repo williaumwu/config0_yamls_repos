@@ -18,9 +18,9 @@ nextbrief_group:
     keys:
       name: nextbrief
 
-stacks:
+workflows:
   task:
-    stack: config0-hub:::aws::ai_task_per_run
+    workflow: config0-hub:::aws::ai_task_per_run
     # max_attempts x (1200 s work submit + 1200 s review submit (phase2complete_timeout + 600 s margin each)
     # + 2 x 600 s evaluations + the answer wait when interactive + the ask passes),
     # plus the server, the next order and the removal.

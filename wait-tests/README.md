@@ -3,7 +3,7 @@
 Nine wait-row scenarios, one folder each, all running
 `config0-hub:::config0_core::wait_test` (scenarios e and h also pull in
 `config0-hub:::config0_core::wait_test_child`). Orders are `echo ok` / `exit 1` /
-`sleep 20`; no cloud resource is created. Both stacks must be scanned before use.
+`sleep 20`; no cloud resource is created. Both workflows must be scanned before use.
 
 Run one: `/config0-add-run-definition test` pointed at `wait-tests/<scenario>/config0.yaml`.
 
@@ -13,7 +13,7 @@ Verify, read-only, never a browser:
   SaaS account 025988853303)
 - job status: QHost `GET /api/v1/runs` for the run_id
 
-`E` = the wait stack's exec order wt. `A` = the `checkpoint/parallel`
+`E` = the wait workflow's exec order wt. `A` = the `checkpoint/parallel`
 anchor. WAIT = the `check-wait::api` row (`dependencies.prior_all == true`,
 `retries == -1`).
 

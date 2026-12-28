@@ -6,9 +6,9 @@ global:
   arguments:
     aws_default_region: ap-northeast-1
 
-stacks:
+workflows:
   plan:
-    stack: config0-hub:::aws::agent_plan
+    workflow: config0-hub:::aws::agent_plan
     run_timeout: 7200
     arguments:
       hostname: agent-plan1

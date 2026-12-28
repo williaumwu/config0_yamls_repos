@@ -12,9 +12,9 @@ selectors:
       labels:
         purpose: ai-connections-host
 
-stacks:
+workflows:
   ssm_install:
-    stack: config0-hub:::aws::ssm_ec2_exec_eventbridge_install
+    workflow: config0-hub:::aws::ssm_ec2_exec_eventbridge_install
     labels:
       - general
     arguments:
@@ -23,7 +23,7 @@ stacks:
       install_name: conn19c
 
   test_host:
-    stack: config0-hub:::aws::aws_ec2_server
+    workflow: config0-hub:::aws::aws_ec2_server
     labels:
       - general
     dependencies:

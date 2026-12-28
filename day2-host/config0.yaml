@@ -16,9 +16,9 @@ selectors:
         environment: dev
         purpose: eval-config0
 
-stacks:
+workflows:
   mixed:
-    stack: williaumwu:::config0_yamls_repos::day2_host
+    workflow: williaumwu:::config0_yamls_repos::day2_host
     labels: [general]
     selectors: [network_vars]
     arguments:

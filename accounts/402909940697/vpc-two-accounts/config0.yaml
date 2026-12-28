@@ -14,9 +14,9 @@ labels:
     product: vpc
     area: network
 
-stacks:
+workflows:
   vpc_hub:
-    stack: config0-hub:::aws_networking::aws_vpc_simple
+    workflow: config0-hub:::aws_networking::aws_vpc_simple
     labels:
       - general_hub
       - infrastructure
@@ -35,7 +35,7 @@ stacks:
       - name: dev103-test
 
   vpc_second:
-    stack: config0-hub:::aws_networking::aws_vpc_simple
+    workflow: config0-hub:::aws_networking::aws_vpc_simple
     labels:
       - general_second
       - infrastructure

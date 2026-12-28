@@ -7,7 +7,7 @@ tasks:
       vars: [CODE_ROOT]
     cmds:
       - CODE_ROOT='{{.CODE_ROOT}}' python3 -B -m unittest test_fixtures.py
-      - ruff check --config '{{.CODE_ROOT}}/ruff.toml' --config 'builtins = ["newSchedStack"]' ../stacks/_config0_configs/run_modes_test/_files/run.py test_fixtures.py
+      - ruff check --config '{{.CODE_ROOT}}/ruff.toml' --config 'builtins = ["newSchedWorkflow"]' ../workflows/_config0_configs/run_modes_test/_files/run.py test_fixtures.py
 
   request:
     desc: Retain one authenticated SaaS or QHost API response for the later live campaign. No retries or hidden mutations.

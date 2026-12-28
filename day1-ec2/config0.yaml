@@ -23,15 +23,15 @@ selectors:
       keys:
         name: ssm_ec2_exec_eventbridge-ap-northeast-1
 
-stacks:
+workflows:
   long_apply:
-    stack: williaumwu:::config0_yamls_repos::day1_long_apply
+    workflow: williaumwu:::config0_yamls_repos::day1_long_apply
     labels: [general]
     arguments:
       timeout: 1500
 
   server:
-    stack: williaumwu:::config0_yamls_repos::day1_server
+    workflow: williaumwu:::config0_yamls_repos::day1_server
     inputvars:
       - reference: day1-marker-0123456789abcdef0123456789abcdef0123456789abcdef0123
       - reference: day1-secret

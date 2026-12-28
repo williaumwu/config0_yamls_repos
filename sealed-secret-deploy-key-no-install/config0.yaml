@@ -1,12 +1,12 @@
-# CON-126 step 6 (negative): the same stack in a region of this account that
+# CON-126 step 6 (negative): the same workflow in a region of this account that
 # has NO ssm_ec2_exec_eventbridge_install record. Expected: the run fails
-# loud in stack.add_secret naming the install; no deploy key is created.
+# loud in workflow.add_secret naming the install; no deploy key is created.
 global:
   arguments:
     aws_default_region: us-west-2
-stacks:
+workflows:
   deploy_key:
-    stack: config0-hub:::github::github_ssh_upload
+    workflow: config0-hub:::github::github_ssh_upload
     inputvars:
       - reference: github-token
     arguments:

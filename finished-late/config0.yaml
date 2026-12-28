@@ -5,9 +5,9 @@
 global:
   arguments:
     aws_default_region: ap-northeast-1
-stacks:
+workflows:
   late:
-    stack: config0-hub:::config0_core::empty_stack
+    workflow: config0-hub:::config0_core::empty_stack
     run_timeout: 180
     arguments:
       description: con90-finished-late

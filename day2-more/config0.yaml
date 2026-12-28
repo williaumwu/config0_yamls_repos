@@ -26,9 +26,9 @@ selectors:
       keys:
         name: bounds-outage
       scope: run_id
-stacks:
+workflows:
   restart:
-    stack: williaumwu:::config0_yamls_repos::day2_ai_submit_check
+    workflow: williaumwu:::config0_yamls_repos::day2_ai_submit_check
     selectors:
     - bounds_restart
     arguments:
@@ -50,7 +50,7 @@ stacks:
         "key_set_name": "OPENAI_API_KEY", "result_selector": "bounds_restart", "task":
         "day2 sleep 240"}]'
   silence:
-    stack: williaumwu:::config0_yamls_repos::day2_ai_submit_check
+    workflow: williaumwu:::config0_yamls_repos::day2_ai_submit_check
     selectors:
     - bounds_silence
     arguments:
@@ -72,7 +72,7 @@ stacks:
         "key_set_name": "OPENAI_API_KEY", "result_selector": "bounds_silence", "task":
         "day2 sleep 1000"}]'
   outage:
-    stack: williaumwu:::config0_yamls_repos::day2_ai_submit_check
+    workflow: williaumwu:::config0_yamls_repos::day2_ai_submit_check
     selectors:
     - bounds_outage
     arguments:

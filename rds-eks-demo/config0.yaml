@@ -1,18 +1,18 @@
-# One rds_eks stack: a MySQL RDS and an EKS cluster in an existing network.
+# One rds_eks workflow: a MySQL RDS and an EKS cluster in an existing network.
 # network_vars and sg_vars find that network's vpc and security_group records
 # under purpose: config0. Rewritten in v2 from the old-format
 # env-sql/config0-rds-eks-demo.yml.
 #
 # env-sql/config0.yaml runs rds_eks inside env_sql, which brings its own network
-# substack. This one runs rds_eks alone and reads a network that is already
+# subworkflow. This one runs rds_eks alone and reads a network that is already
 # there. Like the old file it sets no aws_default_region, so the region is the
-# stack's default, eu-west-1.
+# workflow's default, eu-west-1.
 #
 # PRECONDITION: env-sql/config0.yaml (story 05, purpose: config0, eu-west-1) has
 # run and its network is still up. It is the only config that writes the vpc and
 # security_group records these selectors read.
 #
-# No eks_node_role_arn: the aws_eks_nodegroup substack reads the node role off
+# No eks_node_role_arn: the aws_eks_nodegroup subworkflow reads the node role off
 # the eks record of its own cluster, as in env-sql/.
 
 labels:
@@ -37,9 +37,9 @@ selectors:
         environment: dev
         purpose: config0
 
-stacks:
+workflows:
   rds_eks:
-    stack: config0-hub:::devops-solutions::rds_eks
+    workflow: config0-hub:::devops-solutions::rds_eks
     labels:
       - general
     arguments:

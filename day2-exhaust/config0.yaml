@@ -10,9 +10,9 @@ iterate_group:
       resource_type: attempt_group
     keys:
       name: iterate
-stacks:
+workflows:
   task:
-    stack: williaumwu:::config0_yamls_repos::day2_ai_task_per_run
+    workflow: williaumwu:::config0_yamls_repos::day2_ai_task_per_run
     run_timeout: 63900
     selectors:
     - iterate_group

@@ -1,7 +1,7 @@
 # Phase 4 AI workflows acceptance, step 5: frozen AI clocks on every dispatch path.
 # root sets no run_timeout, so it gets the number in ai_clock_probe's run.py;
 # dependent sets 4200 and starts when root completes (completion-triggered dispatch);
-# the destroy path runs the default destroy stack on its own run_timeout. The
+# the destroy path runs the default destroy workflow on its own run_timeout. The
 # acceptance reruns root, changes ai_clock_probe's number and rescans, reruns root
 # again: the frozen value stays. No server, no model call.
 
@@ -12,13 +12,13 @@ global:
   arguments:
     aws_default_region: ap-northeast-1
 
-stacks:
+workflows:
   root:
-    stack: williaumwu:::config0_yamls_repos::ai_clock_probe
+    workflow: williaumwu:::config0_yamls_repos::ai_clock_probe
     arguments:
       label: root
   dependent:
-    stack: williaumwu:::config0_yamls_repos::ai_clock_probe
+    workflow: williaumwu:::config0_yamls_repos::ai_clock_probe
     run_timeout: 4200
     dependencies:
       - root

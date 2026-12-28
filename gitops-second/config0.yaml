@@ -1,5 +1,5 @@
-# Story 12 A4 fixture: two plain-terraform stacks in one single-account run_definition
-# pinned to the SECOND connected account. BOTH stacks carry
+# Story 12 A4 fixture: two plain-terraform workflows in one single-account run_definition
+# pinned to the SECOND connected account. BOTH workflows carry
 # `connections: [{name: gitops-second}]` so the whole run_definition runs as one
 # run in account 604227045267. The run, not the run_definition, determines the AWS
 # account (see run-lifecycle-contract). Launch after A3 extends the connection
@@ -16,11 +16,11 @@ labels:
     cloud: aws
     area: network
 
-stacks:
-  # Stack A: second account via connections. aws_vpc_simple is two terraform
-  # execgroups (vpc_simple + the sg_3tier substack), both via tf_executor.
+workflows:
+  # Workflow A: second account via connections. aws_vpc_simple is two terraform
+  # execgroups (vpc_simple + the sg_3tier subworkflow), both via tf_executor.
   vpc:
-    stack: config0-hub:::aws_networking::aws_vpc_simple
+    workflow: config0-hub:::aws_networking::aws_vpc_simple
     labels:
       - general
       - infrastructure
@@ -37,11 +37,11 @@ stacks:
     connections:
       - name: gitops-second
 
-  # Stack B: one terraform execgroup (aws_storage::buckets). Ordered after
+  # Workflow B: one terraform execgroup (aws_storage::buckets). Ordered after
   # `vpc` by the standard v2 `dependencies:` key (no data flows from the VPC
   # to a bucket, so this is ordering only). Same second-account connection.
   bucket:
-    stack: config0-hub:::aws_storage::aws_s3_bucket
+    workflow: config0-hub:::aws_storage::aws_s3_bucket
     labels:
       - general
       - infrastructure

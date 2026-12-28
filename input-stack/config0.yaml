@@ -2,9 +2,9 @@ global:
   arguments:
     aws_default_region: ap-northeast-1
 
-stacks:
+workflows:
   stack_z:
-    stack: "github::::williaumwu:::config0-e2e-authoring::stack_z:2"
+    workflow: "github::::williaumwu:::config0-e2e-authoring::stack_z:2"
     arguments:
       trial_sources:
         - repo_owner: williaumwu

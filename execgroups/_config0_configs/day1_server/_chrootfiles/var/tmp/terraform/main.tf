@@ -26,7 +26,7 @@ variable "cloud_tags" {
 variable "day1_secret" {
   type      = string
   sensitive = true
-  # Folder destroy can run without the original stack's environment.
+  # Folder destroy can run without the original workflow's environment.
   default = null
 }
 

@@ -210,7 +210,7 @@ def score(deadline: float, tests: Path, head: str) -> dict:
 def main() -> None:
     import requests
 
-    from config0_stack_runtime.run_store import write_entry
+    from config0_workflow_runtime.run_store import write_entry
 
     starter = requests.get(SUITE_URL.replace('forth_test.py', 'forth.py'), timeout=15)
     starter.raise_for_status()

@@ -1,8 +1,8 @@
-# One aws_vpc_simple stack in eu-west-1: the VPC alone, no NAT instance after it.
+# One aws_vpc_simple workflow in eu-west-1: the VPC alone, no NAT instance after it.
 # Rewritten in v2 from the old-format vpc/config0-vpc-simple.yml.
 #
 # vpc/config0.yaml is the same VPC under purpose eval-config0 with the
-# aws_nat_inst_vpc stack after it. This one keeps the old file's eval-ed names.
+# aws_nat_inst_vpc workflow after it. This one keeps the old file's eval-ed names.
 # Like vpc/config0.yaml it names no connection, so it runs on the tenant's hub
 # account. The old credentials reference eval-ed-iam is not carried.
 
@@ -19,9 +19,9 @@ labels:
     product: vpc
     area: network
 
-stacks:
+workflows:
   vpc:
-    stack: config0-hub:::aws_networking::aws_vpc_simple
+    workflow: config0-hub:::aws_networking::aws_vpc_simple
     labels:
       - general
       - infrastructure

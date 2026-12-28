@@ -19,15 +19,15 @@ selectors:
         name: bounds-unreachable
       scope: run_id
 
-stacks:
+workflows:
   link:
-    stack: williaumwu:::config0_yamls_repos::ai_submit_check
+    workflow: williaumwu:::config0_yamls_repos::ai_submit_check
     run_timeout: 3600
     selectors:
       - unreachable
     arguments:
       hostname: agent-clock
-      subnet_id: subnet-0df609094a0975441   # unused with hostname; the stack requires it
+      subnet_id: subnet-0df609094a0975441   # unused with hostname; the workflow requires it
       repository_url: https://github.com/williaumwu/config0-ai-workflows-acceptance
       branch: acceptance
       repository_credential_set_name: ACCEPTANCE_REPO_TOKEN

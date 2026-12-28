@@ -13,9 +13,9 @@ zeeter_group:
     keys:
       name: zeeter
 
-stacks:
+workflows:
   task:
-    stack: config0-hub:::aws::ai_task
+    workflow: config0-hub:::aws::ai_task
     run_timeout: 54000
     selectors: [zeeter_group]
     arguments:
@@ -27,7 +27,7 @@ stacks:
       task_name: zeeter
       result_selector: zeeter_group
       checks: >-
-        [{"check_name":"zeeter","stack":"config0-hub:::aws::zeeter_check","arguments":{
+        [{"check_name":"zeeter","workflow":"config0-hub:::aws::zeeter_check","arguments":{
         "hostname":"agent-zeeter","artifact_prefix":"s3://config0-tmp-62635338/ai-acceptance/zeeter/trial/",
         "repository_url":"https://github.com/williaumwu/config0-zeeter-trial-1",
         "repository_credential_set_name":"ACCEPTANCE_REPO_TOKEN"}}]

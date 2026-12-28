@@ -2,20 +2,20 @@
 # the CodeBuild target (timeout 900 > 800) whose terraform plan fails at once
 # on a precondition. Expected end state: the build order failed after its retry
 # budget (one real CodeBuild build per attempt, each FAILED in its first
-# seconds), the run closed failed within minutes of the fire, the canary stack
+# seconds), the run closed failed within minutes of the fire, the canary workflow
 # never dispatched, no AWS resource created.
 global:
   arguments:
     aws_default_region: ap-northeast-1
-stacks:
+workflows:
   failfast:
-    stack: williaumwu:::config0_yamls_repos::codebuild_failfast
+    workflow: williaumwu:::config0_yamls_repos::codebuild_failfast
     arguments:
       failfast_name: codebuild-failfast
       timeout: 900
-  # Canary: must never run. It depends on the failing stack.
+  # Canary: must never run. It depends on the failing workflow.
   canary_key_pair:
-    stack: config0-hub:::aws::ec2_keypair
+    workflow: config0-hub:::aws::ec2_keypair
     dependencies:
       - failfast
     arguments:

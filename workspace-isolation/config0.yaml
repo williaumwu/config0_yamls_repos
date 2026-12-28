@@ -6,9 +6,9 @@ selectors:
       keys:
         name: ssm-host-docker-01
 
-stacks:
+workflows:
   workspace_relay:
-    stack: config0-hub:::ansible::workspace_relay_test
+    workflow: config0-hub:::ansible::workspace_relay_test
     arguments:
       hostname: selector:::host_vars::hostname
       mode: isolation

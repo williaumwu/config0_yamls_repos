@@ -5,9 +5,9 @@ global:
   arguments:
     aws_default_region: ap-northeast-1
 
-stacks:
+workflows:
   connections:
-    stack: williaumwu:::config0_yamls_repos::ai_ticket_check
+    workflow: williaumwu:::config0_yamls_repos::ai_ticket_check
     arguments:
       hostname: agent-connections
       test_hostname: connections-test

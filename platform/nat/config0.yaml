@@ -8,9 +8,9 @@
 
 platform: config0-hub:::devops-solutions::platform-eval-config0
 
-stacks:
+workflows:
   nat:
-    stack_alias: aws_nat_inst_vpc
+    workflow_alias: aws_nat_inst_vpc
     arguments:
       service_name: eval-config0-platform-nat
       instance_types: t3.nano,t3a.nano
