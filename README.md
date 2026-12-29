@@ -5,7 +5,7 @@
 `run-modes-on-failure/`, `run-modes-stage-replay/`, `run-modes-stack-replay/`
 and `run-modes-schedule-chain/` exercise the existing job and schedule machinery
 with shell orders and QHost rows, without creating AWS resources. Their shared
-Class Helper lives under `workflows/_config0_configs/run_modes_test/`. Scan this
+Class Helper lives under `config0/assets/_workflows/run_modes_test/`. Scan this
 repo before submitting those configs. See [the prepared campaign](run-modes/JOURNEY.md)
 for local checks, exact live commands and acceptance evidence. The campaign has
 not been run.

@@ -20,7 +20,7 @@ from config0_saas_api.run_definition_lib.models.schedule_rows import born_retrie
 from config0_saas_api.run_definition_lib.yaml_parser_v2 import parse_config0_yaml_from_file  # noqa: E402
 from scan_workflows.workflow_parser import introspect_workflow  # noqa: E402
 
-RUN_PY = ROOT / "workflows/_config0_configs/run_modes_test/_files/run.py"
+RUN_PY = ROOT / "config0/assets/_workflows/run_modes_test/_files/run.py"
 FQN = "williaumwu:::config0_yamls_repos::run_modes_test"
 
 
