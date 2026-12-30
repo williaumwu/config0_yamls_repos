@@ -1,4 +1,4 @@
-# Shared server for the six styles. For the trial use t3.large and max_concurrent: 1.
+# Server for the trial and the six styles. One t3.micro runs one call at a time, so run one style at a time.
 global:
   metadata:
     workflow:
@@ -13,8 +13,8 @@ workflows:
     arguments:
       hostname: agent-zeeter
       lifetime: permanent
-      instance_type: c6i.2xlarge
-      max_concurrent: 7
+      instance_type: t3.micro
+      max_concurrent: 1
       public_subnet: true
       subnet_id: subnet-0df609094a0975441
       artifact_prefix: s3://config0-tmp-62635338/ai-acceptance/zeeter/

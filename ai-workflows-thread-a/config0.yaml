@@ -12,7 +12,7 @@ workflows:
       call_name: thread-a
       hostname: thread-server
       artifact_prefix: s3://config0-tmp-fixture/ai-acceptance/thread-server/a/
-      adapter: t3
+      adapter: ovis
       dialogue: true
       model: openai/gpt-6.3-astra
       key_set_name: OPENAI_API_KEY
@@ -24,7 +24,7 @@ workflows:
       task: >-
         Use ask_user once with question "Which environment should we use?"
         and choices ["development", "staging"]. Confirm my choice and end the turn.
-        Use t3_submit_output only after I request the draft. If I decline,
+        Return the structured draft only after I request the draft. If I decline,
         stop. Do not apply changes.
       task_schema: >-
         {"type":"object","additionalProperties":false,

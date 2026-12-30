@@ -32,7 +32,7 @@ workflows:
       hostname: connections-test
       subnet_ids: subnet-0972fd57cdc22252c
       associate_public_ip_address: "true"
-      instance_type: t3.small
+      instance_type: t3.micro
       instance_profile_name: selector:::install_vars::instance_profile_name
       managed_tag_key: selector:::install_vars::managed_tag_key
       managed_tag_value: selector:::install_vars::managed_tag_value
