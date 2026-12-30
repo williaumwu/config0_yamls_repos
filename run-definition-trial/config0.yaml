@@ -4,15 +4,15 @@ global:
 
 workflows:
   trial:
-    workflow: "github::::williaumwu:::config0-e2e-authoring::run_definition_trial:1"
+    workflow: "github::::williaumwu:::config0-e2e-authoring::run_definition_trial:12"
     arguments:
       fixture: "reject"
       trial_sources:
         - repo_owner: williaumwu
           repo_name: config0-e2e-authoring
           repo_branch: run-definition-orders-a
-          commit_hash: "109344fbe187adff39cefc5810a1d0d90af1f3e9"
+          commit_hash: "70e2ab3c00bd53d2e937bdfce9ec2c4ab57673db"
         - repo_owner: williaumwu
           repo_name: config0-e2e-authoring
           repo_branch: run-definition-orders-b
-      second_commit: "2b735fdc102b0fc4fdbc68c361e5677034834910"
+      second_commit: "ef030907e2a91b1a6e0b64ffbc1d1e901f902365"
