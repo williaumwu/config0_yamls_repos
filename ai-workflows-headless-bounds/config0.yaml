@@ -2,7 +2,7 @@
 # per case (each its own run and its own per-run server, ai_submit_check):
 # - invalid: the task schema cannot be met (minimum 10, maximum 5): the result fails
 #   validation after the one schema-repair turn; the order fails, the server stays.
-# - missingkey: the model key set ANTHROPIC_API_KEY is granted by name but does not
+# - missingkey: the model key set OPENAI_API_KEY is granted by name but does not
 #   exist: the daemon cannot read it and posts a failed envelope.
 # - restart: the agent sleeps 240 s through its bash tool; the acceptance restarts the
 #   runner daemon over SSM during the sleep and reads what the restart does.
@@ -85,7 +85,7 @@ workflows:
         "properties": {"answer": {"type": "integer", "minimum": 10, "maximum": 5}},
         "additionalProperties": false}
       calls: >-
-        [{"call_name": "bounds-invalid", "adapter": "pi", "model": "openai/gpt-5.4-mini", "key_set_name": "OPENAI_API_KEY", "result_selector": "bounds_invalid"}]
+        [{"call_name": "bounds-invalid", "adapter": "pi", "model": "anthropic/claude-sonnet-5-5:low", "key_set_name": "ANTHROPIC_API_KEY", "result_selector": "bounds_invalid"}]
 
   missingkey:
     workflow: williaumwu:::config0_yamls_repos::ai_submit_check
@@ -108,7 +108,7 @@ workflows:
         "properties": {"function_name": {"type": "string"}, "greeting": {"type": "string"}},
         "additionalProperties": false}
       calls: >-
-        [{"call_name": "bounds-missingkey", "adapter": "pi", "model": "openai/gpt-5.4-mini", "key_set_name": "ANTHROPIC_API_KEY", "result_selector": "bounds_missingkey"}]
+        [{"call_name": "bounds-missingkey", "adapter": "pi", "model": "anthropic/claude-sonnet-5-5:low", "key_set_name": "OPENAI_API_KEY", "result_selector": "bounds_missingkey"}]
 
   restart:
     workflow: williaumwu:::config0_yamls_repos::ai_submit_check
@@ -131,7 +131,7 @@ workflows:
         "properties": {"function_name": {"type": "string"}, "greeting": {"type": "string"}},
         "additionalProperties": false}
       calls: >-
-        [{"call_name": "bounds-restart", "adapter": "pi", "model": "openai/gpt-5.4-mini", "key_set_name": "OPENAI_API_KEY", "result_selector": "bounds_restart", "task": "First use your bash tool to run exactly `sleep 240` and wait for it to finish. Then read src/greeting.py, do not change any file, and report the name of the function it defines and the exact string that function returns for the name \"Config0\"."}]
+        [{"call_name": "bounds-restart", "adapter": "pi", "model": "anthropic/claude-sonnet-5-5:low", "key_set_name": "ANTHROPIC_API_KEY", "result_selector": "bounds_restart", "task": "First use your bash tool to run exactly `sleep 240` and wait for it to finish. Then read src/greeting.py, do not change any file, and report the name of the function it defines and the exact string that function returns for the name \"Config0\"."}]
 
   silence:
     workflow: williaumwu:::config0_yamls_repos::ai_submit_check
@@ -154,7 +154,7 @@ workflows:
         "properties": {"function_name": {"type": "string"}, "greeting": {"type": "string"}},
         "additionalProperties": false}
       calls: >-
-        [{"call_name": "bounds-silence", "adapter": "pi", "model": "openai/gpt-5.4-mini", "key_set_name": "OPENAI_API_KEY", "result_selector": "bounds_silence", "task": "First use your bash tool to run exactly `sleep 1000` and wait for it to finish. Then read src/greeting.py, do not change any file, and report the name of the function it defines and the exact string that function returns for the name \"Config0\"."}]
+        [{"call_name": "bounds-silence", "adapter": "pi", "model": "anthropic/claude-sonnet-5-5:low", "key_set_name": "ANTHROPIC_API_KEY", "result_selector": "bounds_silence", "task": "First use your bash tool to run exactly `sleep 1000` and wait for it to finish. Then read src/greeting.py, do not change any file, and report the name of the function it defines and the exact string that function returns for the name \"Config0\"."}]
 
   outage:
     workflow: williaumwu:::config0_yamls_repos::ai_submit_check
@@ -177,4 +177,4 @@ workflows:
         "properties": {"function_name": {"type": "string"}, "greeting": {"type": "string"}},
         "additionalProperties": false}
       calls: >-
-        [{"call_name": "bounds-outage", "adapter": "pi", "model": "openai/gpt-5.4-mini", "key_set_name": "OPENAI_API_KEY", "result_selector": "bounds_outage", "task": "First use your bash tool to run exactly `sleep 300` and wait for it to finish. Then read src/greeting.py, do not change any file, and report the name of the function it defines and the exact string that function returns for the name \"Config0\"."}]
+        [{"call_name": "bounds-outage", "adapter": "pi", "model": "anthropic/claude-sonnet-5-5:low", "key_set_name": "ANTHROPIC_API_KEY", "result_selector": "bounds_outage", "task": "First use your bash tool to run exactly `sleep 300` and wait for it to finish. Then read src/greeting.py, do not change any file, and report the name of the function it defines and the exact string that function returns for the name \"Config0\"."}]

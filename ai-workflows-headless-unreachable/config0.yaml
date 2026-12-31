@@ -44,4 +44,4 @@ workflows:
         "properties": {"function_name": {"type": "string"}, "greeting": {"type": "string"}},
         "additionalProperties": false}
       calls: >-
-        [{"call_name": "bounds-unreachable", "adapter": "pi", "model": "openai/gpt-5.4-mini", "key_set_name": "OPENAI_API_KEY", "result_selector": "unreachable"}]
+        [{"call_name": "bounds-unreachable", "adapter": "pi", "model": "anthropic/claude-sonnet-5-5:low", "key_set_name": "ANTHROPIC_API_KEY", "result_selector": "unreachable"}]
