@@ -1,5 +1,5 @@
-# Replace the public subnet and fixture bucket before use. Use the same bucket in A and B.
-# One t3.micro runs one order at a time, so A and B take turns.
+# Replace the public subnet and fixture bucket before use. Use the same bucket in every workflow.
+# One t3.micro runs C first. Optional workflows A and B can reuse the same slot in turn.
 global:
   metadata:
     workflow:
