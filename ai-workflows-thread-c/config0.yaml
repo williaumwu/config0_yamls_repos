@@ -1,4 +1,6 @@
 # Story 32 starts here once the reusable thread-server is registered.
+# The model, limits, instructions and draft live in the workflow:
+# config0/assets/_workflows/pet_shop_draft/_files/run.py
 global:
   metadata:
     workflow:
@@ -7,28 +9,8 @@ global:
     aws_default_region: ap-northeast-1
 workflows:
   thread_c:
-    workflow: config0-hub:::aws::agent_submit
-    run_timeout: 7200
+    workflow: williaumwu:::config0_yamls_repos::pet_shop_draft
     arguments:
-      call_name: thread-c
       hostname: thread-server
-      artifact_prefix: s3://config0-tmp-fixture/ai-acceptance/thread-server/c/
-      adapter: ovis
-      dialogue: true
-      model: openai/gpt-6.3-astra
-      key_set_name: OPENAI_API_KEY
-      repository_url: https://github.com/config0-hub/aws_storage
-      branch: main
-      max_turns: 40
-      max_budget_usd: 5
-      phase2complete_timeout: 3600
       task: >-
         I want to build a pet shop app. Help me work out what to build through a real conversation.
-        Ask one open-ended question at a time in plain text, without ask_user or menus.
-        Keep replies short unless I request details. Wait for my next message after each reply.
-        Use only the latest requirements. Do not write code or apply changes.
-        Return the structured draft only after I explicitly request it.
-      task_schema: >-
-        {"type":"object","additionalProperties":false,"required":["shop","database","plan","apply"],
-        "properties":{"shop":{"type":"string","minLength":1},"database":{"type":"string","minLength":1},
-        "plan":{"type":"string","minLength":1},"apply":{"type":"boolean","const":false}}}

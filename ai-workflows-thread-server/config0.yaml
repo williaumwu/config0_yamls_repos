@@ -1,4 +1,4 @@
-# Replace the public subnet and fixture bucket before use. Use the same bucket in every workflow.
+# Replace the public subnet and fixture bucket before use. C reads the bucket from this server. Use the same bucket in A and B.
 # One t3.micro runs C first. Optional workflows A and B can reuse the same slot in turn.
 global:
   metadata:
