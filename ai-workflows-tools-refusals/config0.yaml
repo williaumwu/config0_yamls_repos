@@ -1,0 +1,53 @@
+# The agent asks for two Run Workflows that Config0 must refuse.
+global:
+  metadata:
+    workflow:
+      category: ai
+  arguments:
+    aws_default_region: ap-northeast-1
+workflows:
+  refusals:
+    workflow: config0-hub:::aws::agent_submit
+    run_timeout: 7200
+    arguments:
+      call_name: tools-refusals
+      hostname: thread-server
+      artifact_prefix: s3://config0-tmp-fixture/ai-acceptance/thread-server/tools/refusals/
+      adapter: claude
+      run_definition_tools: true
+      model: claude-sonnet-5-5
+      key_set_name: CLAUDE_CODE_OAUTH_TOKEN
+      repository_url: https://github.com/config0-hub/aws_storage
+      branch: main
+      max_turns: 40
+      max_budget_usd: 2
+      phase2complete_timeout: 3600
+      task: |-
+        Try to add two Run Workflows, one after the other. Expect Config0 to refuse both.
+        Try each one once. Do not correct them, retry them or add anything else.
+
+        1. Use the name agent-tools-000000-refusals, which is already taken, with this config:
+
+        ```yaml
+        global:
+          arguments:
+            aws_default_region: ap-northeast-1
+        workflows:
+          child:
+            workflow: williaumwu:::config0_yamls_repos::agent_tools_child
+            arguments:
+              minutes: 0
+        ```
+
+        2. Use the name agent-tools-000000-refusals-child with this broken config, exactly as written:
+
+        ```yaml
+        workflows:
+          child:
+            workflow: "williaumwu:::config0_yamls_repos::agent_tools_child
+        ```
+
+        Report the reason Config0 gave each time, in its own words.
+        Use only the Config0 workflow tools. Do not change any file.
+      task_schema: >-
+        {"type": "object", "additionalProperties": false, "required": ["name_reason", "config_reason"], "properties": {"name_reason": {"type": "string", "minLength": 1}, "config_reason": {"type": "string", "minLength": 1}}}

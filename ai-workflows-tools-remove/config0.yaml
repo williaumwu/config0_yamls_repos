@@ -1,0 +1,49 @@
+# The agent creates an empty bucket through another workflow, then removes both.
+global:
+  metadata:
+    workflow:
+      category: ai
+  arguments:
+    aws_default_region: ap-northeast-1
+workflows:
+  remove:
+    workflow: config0-hub:::aws::agent_submit
+    run_timeout: 7200
+    arguments:
+      call_name: tools-remove
+      hostname: thread-server
+      artifact_prefix: s3://config0-tmp-fixture/ai-acceptance/thread-server/tools/remove/
+      adapter: claude
+      run_definition_tools: true
+      model: claude-sonnet-5-5
+      key_set_name: CLAUDE_CODE_OAUTH_TOKEN
+      repository_url: https://github.com/config0-hub/aws_storage
+      branch: main
+      max_turns: 40
+      max_budget_usd: 2
+      phase2complete_timeout: 3600
+      task: |-
+        Create an empty bucket through another workflow, then clean it up.
+
+        1. Add a Run Workflow named agent-tools-000000-remove-child with exactly this config:
+
+        ```yaml
+        global:
+          arguments:
+            aws_default_region: ap-northeast-1
+        workflows:
+          bucket:
+            workflow: config0-hub:::aws_storage::aws_s3_bucket
+            arguments:
+              bucket: agent-tools-000000-bucket
+              force_destroy: true
+        ```
+
+        2. Wait for it to close. Continue only if it completed.
+        3. Remove that Run Workflow. Remove nothing else.
+        4. Wait for the removal's own run to close.
+
+        Report the id of the Run Workflow, the id and status of both runs, and when the removal closed.
+        Use only the Config0 workflow tools. Do not change any file.
+      task_schema: >-
+        {"type": "object", "additionalProperties": false, "required": ["run_definition_id", "run_id", "status", "remove_run_id", "remove_status", "closed_at"], "properties": {"run_definition_id": {"type": "string", "minLength": 1}, "run_id": {"type": "string", "minLength": 1}, "status": {"type": "string", "enum": ["completed", "failed", "timed_out"]}, "remove_run_id": {"type": "string", "minLength": 1}, "remove_status": {"type": "string", "enum": ["completed", "failed", "timed_out"]}, "closed_at": {"type": "string", "minLength": 1}}}

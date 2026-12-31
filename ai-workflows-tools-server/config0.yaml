@@ -1,0 +1,22 @@
+# One reusable t3.micro for the workflow tool tests and Story 32. Add it only after the release.
+# Replace the public subnet and fixture bucket before use.
+global:
+  metadata:
+    workflow:
+      category: ai
+  arguments:
+    aws_default_region: ap-northeast-1
+workflows:
+  host:
+    workflow: config0-hub:::aws::agent_server
+    run_timeout: 3600
+    arguments:
+      hostname: thread-server
+      subnet_id: subnet-00000000000000000
+      public_subnet: true
+      lifetime: permanent
+      instance_type: t3.micro
+      max_concurrent: 1
+      ovis_chat_enabled: true
+      key_set_names: OPENAI_API_KEY,CLAUDE_CODE_OAUTH_TOKEN
+      artifact_prefix: s3://config0-tmp-fixture/ai-acceptance/thread-server/
