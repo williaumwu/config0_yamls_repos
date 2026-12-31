@@ -1,0 +1,50 @@
+# A person asks for the work in the chat and adds a note while the agent waits.
+global:
+  metadata:
+    workflow:
+      category: ai
+  arguments:
+    aws_default_region: ap-northeast-1
+workflows:
+  chat:
+    workflow: config0-hub:::aws::agent_submit
+    run_timeout: 7200
+    arguments:
+      call_name: tools-chat
+      hostname: thread-server
+      artifact_prefix: s3://config0-tmp-fixture/ai-acceptance/thread-server/tools/chat/
+      adapter: ovis
+      dialogue: true
+      run_definition_tools: true
+      model: openai/gpt-6.3-astra
+      key_set_name: OPENAI_API_KEY
+      repository_url: https://github.com/config0-hub/aws_storage
+      branch: main
+      max_turns: 40
+      max_budget_usd: 5
+      phase2complete_timeout: 3600
+      task: |-
+        Help me get a ticket number from another workflow, through a real conversation.
+        Start by saying you are ready. Add nothing until I ask for the ticket.
+        Reply in plain text, without ask_user or menus.
+
+        When I ask, add a Run Workflow named agent-tools-000000-chat-child with exactly this config:
+
+        ```yaml
+        global:
+          arguments:
+            aws_default_region: ap-northeast-1
+        workflows:
+          child:
+            workflow: williaumwu:::config0_yamls_repos::agent_tools_child
+            arguments:
+              minutes: 5
+        ```
+
+        Then wait for it to close, and wait again if it is still open. Tell me its ticket.
+        I may give you a note while you wait. Repeat it back when you have read it.
+        Leave the other workflow in place.
+        Return the structured draft only after I ask for it. In note, put the whole message that gave you
+        the note, exactly as I typed it, with every word and the punctuation.
+      task_schema: >-
+        {"type": "object", "additionalProperties": false, "required": ["run_definition_id", "run_id", "ticket", "status", "closed_at", "note"], "properties": {"run_definition_id": {"type": "string", "minLength": 1}, "run_id": {"type": "string", "minLength": 1}, "ticket": {"type": "string", "minLength": 1}, "status": {"type": "string", "enum": ["completed", "failed", "timed_out"]}, "closed_at": {"type": "string", "minLength": 1}, "note": {"type": "string", "minLength": 1}}}

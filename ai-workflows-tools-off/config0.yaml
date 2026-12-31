@@ -1,0 +1,29 @@
+# The same agent without the switch. It must not get the workflow tools.
+global:
+  metadata:
+    workflow:
+      category: ai
+  arguments:
+    aws_default_region: ap-northeast-1
+workflows:
+  without_tools:
+    workflow: config0-hub:::aws::agent_submit
+    run_timeout: 7200
+    arguments:
+      call_name: tools-off
+      hostname: thread-server
+      artifact_prefix: s3://config0-tmp-fixture/ai-acceptance/thread-server/tools/off/
+      adapter: claude
+      model: claude-sonnet-5-5
+      key_set_name: CLAUDE_CODE_OAUTH_TOKEN
+      repository_url: https://github.com/config0-hub/aws_storage
+      branch: main
+      max_turns: 40
+      max_budget_usd: 1
+      phase2complete_timeout: 900
+      task: |-
+        Look at the tools you have been given. Do any of them add, read, wait for or remove a Config0 Run Workflow?
+        List the names of those tools, or an empty list if there are none. Do not look for another way to do it.
+        Do not change any file.
+      task_schema: >-
+        {"type": "object", "additionalProperties": false, "required": ["tools"], "properties": {"tools": {"type": "array", "items": {"type": "string"}}}}

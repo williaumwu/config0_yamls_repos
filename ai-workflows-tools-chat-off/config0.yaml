@@ -1,0 +1,31 @@
+# The same chat without the switch. It must not get the workflow tools.
+global:
+  metadata:
+    workflow:
+      category: ai
+  arguments:
+    aws_default_region: ap-northeast-1
+workflows:
+  chat_off:
+    workflow: config0-hub:::aws::agent_submit
+    run_timeout: 7200
+    arguments:
+      call_name: tools-chat-off
+      hostname: thread-server
+      artifact_prefix: s3://config0-tmp-fixture/ai-acceptance/thread-server/tools/chat-off/
+      adapter: ovis
+      dialogue: true
+      model: openai/gpt-6.3-astra
+      key_set_name: OPENAI_API_KEY
+      repository_url: https://github.com/config0-hub/aws_storage
+      branch: main
+      max_turns: 40
+      max_budget_usd: 5
+      phase2complete_timeout: 3600
+      task: |-
+        Look at the tools you have been given. Do any of them add, read, wait for or remove a Config0 Run Workflow?
+        List the names of those tools, or an empty list if there are none. Do not look for another way to do it.
+        Tell me the answer in plain text, without ask_user.
+        Return the structured draft only after I ask for it.
+      task_schema: >-
+        {"type": "object", "additionalProperties": false, "required": ["tools"], "properties": {"tools": {"type": "array", "items": {"type": "string"}}}}
