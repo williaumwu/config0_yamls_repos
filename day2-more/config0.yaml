@@ -46,9 +46,9 @@ workflows:
       task_schema: '{"type": "object", "required": ["function_name", "greeting"],
         "properties": {"function_name": {"type": "string"}, "greeting": {"type": "string"}},
         "additionalProperties": false}'
-      calls: '[{"call_name": "bounds-restart", "adapter": "pi", "model": "anthropic/claude-sonnet-5-5:low",
-        "key_set_name": "ANTHROPIC_API_KEY", "result_selector": "bounds_restart", "task":
-        "day2 sleep 240"}]'
+      calls: '[{"call_name": "bounds-restart", "adapter": "claude", "model": "claude-sonnet-5-5",
+        "key_set_name": "CLAUDE_CODE_OAUTH_TOKEN", "result_selector": "bounds_restart",
+        "task": "day2 sleep 240"}]'
   silence:
     workflow: williaumwu:::config0_yamls_repos::day2_ai_submit_check
     selectors:
@@ -68,9 +68,9 @@ workflows:
       task_schema: '{"type": "object", "required": ["function_name", "greeting"],
         "properties": {"function_name": {"type": "string"}, "greeting": {"type": "string"}},
         "additionalProperties": false}'
-      calls: '[{"call_name": "bounds-silence", "adapter": "pi", "model": "anthropic/claude-sonnet-5-5:low",
-        "key_set_name": "ANTHROPIC_API_KEY", "result_selector": "bounds_silence", "task":
-        "day2 sleep 1000"}]'
+      calls: '[{"call_name": "bounds-silence", "adapter": "claude", "model": "claude-sonnet-5-5",
+        "key_set_name": "CLAUDE_CODE_OAUTH_TOKEN", "result_selector": "bounds_silence",
+        "task": "day2 sleep 1000"}]'
   outage:
     workflow: williaumwu:::config0_yamls_repos::day2_ai_submit_check
     selectors:
@@ -90,6 +90,6 @@ workflows:
       task_schema: '{"type": "object", "required": ["function_name", "greeting"],
         "properties": {"function_name": {"type": "string"}, "greeting": {"type": "string"}},
         "additionalProperties": false}'
-      calls: '[{"call_name": "bounds-outage", "adapter": "pi", "model": "anthropic/claude-sonnet-5-5:low",
-        "key_set_name": "ANTHROPIC_API_KEY", "result_selector": "bounds_outage", "task":
-        "day2 sleep 300"}]'
+      calls: '[{"call_name": "bounds-outage", "adapter": "claude", "model": "claude-sonnet-5-5",
+        "key_set_name": "CLAUDE_CODE_OAUTH_TOKEN", "result_selector": "bounds_outage",
+        "task": "day2 sleep 300"}]'

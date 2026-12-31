@@ -56,7 +56,7 @@ workflows:
       subnet_id: subnet-0df609094a0975441   # unused with hostname; the workflow requires it
       parallel_submits: true
       repository_url: https://github.com/williaumwu/config0-ai-workflows-acceptance
-      branch: acceptance
+      branch: acceptance-sonnet-low
       repository_credential_set_name: ACCEPTANCE_REPO_TOKEN
       artifact_prefix: s3://config0-tmp-62635338/ai-acceptance/permanent/
       max_turns: 6
@@ -71,6 +71,6 @@ workflows:
         "properties": {"function_name": {"type": "string"}, "greeting": {"type": "string"}},
         "additionalProperties": false}
       calls: >-
-        [{"call_name": "permq-call-1", "adapter": "pi", "model": "anthropic/claude-sonnet-5-5:low", "key_set_name": "ANTHROPIC_API_KEY", "result_selector": "permq_1", "task": "First use your bash tool to run exactly `sleep 150` and wait for it to finish. Then read src/greeting.py, do not change any file, and report the name of the function it defines and the exact string that function returns for the name \"Config0\"."},
-        {"call_name": "permq-call-2", "adapter": "pi", "model": "anthropic/claude-sonnet-5-5:low", "key_set_name": "ANTHROPIC_API_KEY", "result_selector": "permq_2", "task": "First use your bash tool to run exactly `sleep 150` and wait for it to finish. Then read src/greeting.py, do not change any file, and report the name of the function it defines and the exact string that function returns for the name \"Config0\"."},
-        {"call_name": "permq-call-3", "adapter": "pi", "model": "anthropic/claude-sonnet-5-5:low", "key_set_name": "ANTHROPIC_API_KEY", "result_selector": "permq_3", "task": "First use your bash tool to run exactly `sleep 150` and wait for it to finish. Then read src/greeting.py, do not change any file, and report the name of the function it defines and the exact string that function returns for the name \"Config0\"."}]
+        [{"call_name": "permq-call-1", "adapter": "claude", "model": "claude-sonnet-5-5", "key_set_name": "CLAUDE_CODE_OAUTH_TOKEN", "result_selector": "permq_1", "task": "First use your Bash tool once, in the foreground and with a timeout of 420000, to run exactly `python3 -c 'import time; time.sleep(150)'` and wait for it to finish. Do not run it in the background. Then read src/greeting.py, do not change any file, and report the name of the function it defines and the exact string that function returns for the name \"Config0\"."},
+        {"call_name": "permq-call-2", "adapter": "claude", "model": "claude-sonnet-5-5", "key_set_name": "CLAUDE_CODE_OAUTH_TOKEN", "result_selector": "permq_2", "task": "First use your Bash tool once, in the foreground and with a timeout of 420000, to run exactly `python3 -c 'import time; time.sleep(150)'` and wait for it to finish. Do not run it in the background. Then read src/greeting.py, do not change any file, and report the name of the function it defines and the exact string that function returns for the name \"Config0\"."},
+        {"call_name": "permq-call-3", "adapter": "claude", "model": "claude-sonnet-5-5", "key_set_name": "CLAUDE_CODE_OAUTH_TOKEN", "result_selector": "permq_3", "task": "First use your Bash tool once, in the foreground and with a timeout of 420000, to run exactly `python3 -c 'import time; time.sleep(150)'` and wait for it to finish. Do not run it in the background. Then read src/greeting.py, do not change any file, and report the name of the function it defines and the exact string that function returns for the name \"Config0\"."}]

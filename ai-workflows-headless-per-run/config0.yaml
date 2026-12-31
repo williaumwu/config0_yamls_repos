@@ -1,8 +1,8 @@
-# Phase 4 AI workflows acceptance, step 1: one real headless call per adapter on a
+# Phase 4 AI workflows acceptance, step 1: two real headless Claude Code calls, each on its own
 # per-run server (agent_submit_per_run), then the chain removes the server.
 #
-# claude runs first; pi depends on it, so the completion-triggered dispatch starts
-# pi in its own run (its own server ai-<run id>). Each workflow runs on its own
+# claude (haiku) runs first; sonnet depends on it, so the completion-triggered dispatch starts
+# sonnet in its own run (its own server ai-<run id>). Each workflow runs on its own
 # frozen run_timeout (7200 from the workflow, 6600 from this file, step 5 reads both).
 #
 # Placement (attempt 2): agent_submit_per_run takes public_subnet since found-issues
@@ -10,8 +10,9 @@
 # (the test-network rule; no NAT gateway, no SSM interface endpoints).
 #
 # Fixtures: the test repository williaumwu/config0-ai-workflows-acceptance (private,
-# branch acceptance) and its read credential set ACCEPTANCE_REPO_TOKEN; the key
-# sets CLAUDE_CODE_OAUTH_TOKEN and ANTHROPIC_API_KEY; the artifact prefix in the
+# branch acceptance-sonnet-low, whose .claude/settings.json configures low effort for
+# Claude Code) and its read credential set ACCEPTANCE_REPO_TOKEN; the key
+# set CLAUDE_CODE_OAUTH_TOKEN; the artifact prefix in the
 # tenant's existing tmp bucket (no customer bucket exists in 570017720022).
 
 global:
@@ -23,7 +24,7 @@ global:
     subnet_id: subnet-0df609094a0975441   # public subnet of ai-workflows-vpc-nat
     public_subnet: true
     repository_url: https://github.com/williaumwu/config0-ai-workflows-acceptance
-    branch: acceptance
+    branch: acceptance-sonnet-low
     repository_credential_set_name: ACCEPTANCE_REPO_TOKEN
     artifact_prefix: s3://config0-tmp-62635338/ai-acceptance/per-run/
     max_turns: 6
@@ -47,13 +48,13 @@ workflows:
       model: haiku
       key_set_name: CLAUDE_CODE_OAUTH_TOKEN
 
-  pi:
+  sonnet:
     workflow: config0-hub:::aws::agent_submit_per_run
     run_timeout: 6600
     dependencies:
       - claude
     arguments:
-      call_name: pi-greeting
-      adapter: pi
-      model: anthropic/claude-sonnet-5-5:low
-      key_set_name: ANTHROPIC_API_KEY
+      call_name: sonnet-greeting
+      adapter: claude
+      model: claude-sonnet-5-5
+      key_set_name: CLAUDE_CODE_OAUTH_TOKEN

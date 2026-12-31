@@ -29,7 +29,7 @@ workflows:
       hostname: agent-clock
       subnet_id: subnet-0df609094a0975441   # unused with hostname; the workflow requires it
       repository_url: https://github.com/williaumwu/config0-ai-workflows-acceptance
-      branch: acceptance
+      branch: acceptance-sonnet-low
       repository_credential_set_name: ACCEPTANCE_REPO_TOKEN
       artifact_prefix: s3://config0-tmp-62635338/ai-acceptance/expired-link/unreachable/
       max_turns: 6
@@ -44,4 +44,4 @@ workflows:
         "properties": {"function_name": {"type": "string"}, "greeting": {"type": "string"}},
         "additionalProperties": false}
       calls: >-
-        [{"call_name": "bounds-unreachable", "adapter": "pi", "model": "anthropic/claude-sonnet-5-5:low", "key_set_name": "ANTHROPIC_API_KEY", "result_selector": "unreachable"}]
+        [{"call_name": "bounds-unreachable", "adapter": "claude", "model": "claude-sonnet-5-5", "key_set_name": "CLAUDE_CODE_OAUTH_TOKEN", "result_selector": "unreachable"}]

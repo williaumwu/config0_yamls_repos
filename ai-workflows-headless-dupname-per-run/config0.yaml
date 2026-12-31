@@ -42,7 +42,7 @@ workflows:
       subnet_id: subnet-0df609094a0975441   # public subnet of ai-workflows-vpc-nat
       public_subnet: true
       repository_url: https://github.com/williaumwu/config0-ai-workflows-acceptance
-      branch: acceptance
+      branch: acceptance-sonnet-low
       repository_credential_set_name: ACCEPTANCE_REPO_TOKEN
       artifact_prefix: s3://config0-tmp-62635338/ai-acceptance/rows/
       max_turns: 6
@@ -57,6 +57,6 @@ workflows:
         "properties": {"function_name": {"type": "string"}, "greeting": {"type": "string"}},
         "additionalProperties": false}
       calls: >-
-        [{"call_name": "dup-a", "adapter": "pi", "model": "anthropic/claude-sonnet-5-5:low", "key_set_name": "ANTHROPIC_API_KEY", "result_selector": "dup_a"},
-        {"call_name": "dup-b", "adapter": "pi", "model": "anthropic/claude-sonnet-5-5:low", "key_set_name": "ANTHROPIC_API_KEY", "result_selector": "dup_b"},
-        {"call_name": "dup-a", "adapter": "pi", "model": "anthropic/claude-sonnet-5-5:low", "key_set_name": "ANTHROPIC_API_KEY", "result_selector": "dup_a"}]
+        [{"call_name": "dup-a", "adapter": "claude", "model": "claude-sonnet-5-5", "key_set_name": "CLAUDE_CODE_OAUTH_TOKEN", "result_selector": "dup_a"},
+        {"call_name": "dup-b", "adapter": "claude", "model": "claude-sonnet-5-5", "key_set_name": "CLAUDE_CODE_OAUTH_TOKEN", "result_selector": "dup_b"},
+        {"call_name": "dup-a", "adapter": "claude", "model": "claude-sonnet-5-5", "key_set_name": "CLAUDE_CODE_OAUTH_TOKEN", "result_selector": "dup_a"}]
