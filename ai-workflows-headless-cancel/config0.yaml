@@ -1,12 +1,12 @@
-# Phase 4 AI workflows acceptance, step 3 (attempt 2: cancel-a sleeps 300 s phrased as
-# the restart case; the model refused a bare `sleep 600` in run williaumwu_wfyfnx): cancel one running call while another runs
+# Phase 4 AI workflows acceptance, step 3: cancel one running call while another runs
 # on the same server (ai_submit_check, max_concurrent 2). Both calls sleep through
 # their bash tool, so both are running when the acceptance cancels cancel-a through
 # the run page's Cancel. Expected: cancel requested, then the confirmed stop; no
 # surviving process in the cancelled order's process group; keep-b finishes and posts
 # its result. The cancelled call fails the job, so the server stays for the user
-# (removed in step 11). Public subnet; pi (a long bash sleep; claude's bash tool times out
-# at about 2 minutes).
+# (removed in step 11). Public subnet. Claude Code refuses a plain long `sleep` and moves a
+# command to the background after 2 minutes, so each call runs one Python wait in the
+# foreground with its own Bash timeout of 420000 ms (Claude Code allows at most 600000).
 
 global:
   metadata:
@@ -41,7 +41,7 @@ workflows:
       subnet_id: subnet-0df609094a0975441   # public subnet of ai-workflows-vpc-nat
       public_subnet: true
       repository_url: https://github.com/williaumwu/config0-ai-workflows-acceptance
-      branch: acceptance
+      branch: acceptance-sonnet-low
       repository_credential_set_name: ACCEPTANCE_REPO_TOKEN
       max_turns: 6
       max_budget_usd: 0.5
@@ -56,4 +56,4 @@ workflows:
       max_concurrent: 2
       parallel_submits: true   # both submit orders under one parallel anchor, so both run at once
       calls: >-
-        [{"call_name": "cancel-a", "adapter": "pi", "model": "openai/gpt-5.4-mini", "key_set_name": "OPENAI_API_KEY", "result_selector": "cancel_a", "task": "First use your bash tool to run exactly `sleep 300` and wait for it to finish. Then read src/greeting.py, do not change any file, and report the name of the function it defines and the exact string that function returns for the name \"Config0\"."}, {"call_name": "keep-b", "adapter": "pi", "model": "openai/gpt-5.4-mini", "key_set_name": "OPENAI_API_KEY", "result_selector": "keep_b", "task": "First use your bash tool to run exactly `sleep 180` and wait for it to finish. Then read src/greeting.py, do not change any file, and report the name of the function it defines and the exact string that function returns for the name \"Config0\"."}]
+        [{"call_name": "cancel-a", "adapter": "claude", "model": "claude-sonnet-5-5", "key_set_name": "CLAUDE_CODE_OAUTH_TOKEN", "result_selector": "cancel_a", "task": "First use your Bash tool once, in the foreground and with a timeout of 420000, to run exactly `python3 -c 'import time; time.sleep(300)'` and wait for it to finish. Do not run it in the background. Then read src/greeting.py, do not change any file, and report the name of the function it defines and the exact string that function returns for the name \"Config0\"."}, {"call_name": "keep-b", "adapter": "claude", "model": "claude-sonnet-5-5", "key_set_name": "CLAUDE_CODE_OAUTH_TOKEN", "result_selector": "keep_b", "task": "First use your Bash tool once, in the foreground and with a timeout of 420000, to run exactly `python3 -c 'import time; time.sleep(180)'` and wait for it to finish. Do not run it in the background. Then read src/greeting.py, do not change any file, and report the name of the function it defines and the exact string that function returns for the name \"Config0\"."}]

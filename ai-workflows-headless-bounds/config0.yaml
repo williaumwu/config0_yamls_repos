@@ -1,22 +1,27 @@
 # Phase 4 AI workflows acceptance, step 4: bounds and failure handling, one root workflow
 # per case (each its own run and its own per-run server, ai_submit_check):
-# - invalid: the task schema cannot be met (minimum 10, maximum 5): the result fails
-#   validation after the one schema-repair turn; the order fails, the server stays.
+# - invalid: Claude Code reads the schema's constant 9007199254740993 as 9007199254740992, because
+#   JavaScript rounds it. It accepts and returns that number. The runner compares the exact
+#   integer, so the result fails validation after the one schema-repair turn. The order
+#   fails, the server stays. A plain impossible range never reaches the runner: Claude Code
+#   refuses the answer itself and ends the turn with an error.
 # - missingkey: the model key set ANTHROPIC_API_KEY is granted by name but does not
 #   exist: the daemon cannot read it and posts a failed envelope.
-# - restart: the agent sleeps 240 s through its bash tool; the acceptance restarts the
+# - restart: the agent waits 240 s through its bash tool; the acceptance restarts the
 #   runner daemon over SSM during the sleep and reads what the restart does.
-# - silence (attempt 2): the agent sleeps 1000 s through its bash tool: no event for
-#   15 minutes stops the turn, which reported no usage, so spend is unknown and the
-#   call fails.
-# - outage (attempt 2): the agent sleeps 300 s; the acceptance drops the server's
+# - silence: Claude Code reports a running command every 30 s, so a long wait is never
+#   silent. The acceptance freezes the agent process over SSM during its 300 s wait: no
+#   event for 15 minutes stops the turn, which reported no usage, so spend is unknown
+#   and the call fails.
+# - outage: the agent waits 300 s; the acceptance drops the server's
 #   traffic to the saas-api receiver with an iptables rule over SSM while the call
 #   runs, then removes it, and reads the progress-post retries and the outcome.
 # The restart case is also the unknown-usage case: the turn running at the restart
 # never reported its usage.
 # A failed call leaves its server, queue and role for the user (removed in step 11).
-# Servers on the public subnet with the internet gateway; pi (claude's bash tool times
-# out at about 2 minutes).
+# Servers on the public subnet with the internet gateway. Claude Code refuses a plain long
+# `sleep` and moves a command to the background after 2 minutes, so each wait is one Python
+# command in the foreground with its own Bash timeout of 420000 ms (the limit is 600000).
 
 global:
   metadata:
@@ -72,20 +77,20 @@ workflows:
       subnet_id: subnet-0df609094a0975441   # public subnet of ai-workflows-vpc-nat
       public_subnet: true
       repository_url: https://github.com/williaumwu/config0-ai-workflows-acceptance
-      branch: acceptance
+      branch: acceptance-sonnet-low
       repository_credential_set_name: ACCEPTANCE_REPO_TOKEN
       max_turns: 6
       max_budget_usd: 0.5
       phase2complete_timeout: 1800
       artifact_prefix: s3://config0-tmp-62635338/ai-acceptance/bounds-invalid/
       task: >-
-        Do not read or change any file. Reply with a JSON object whose field answer is the integer 7.
+        Do not read or change any file. Return a result whose field answer is exactly the integer 9007199254740993. If you are asked to correct the result, return exactly that integer again.
       task_schema: >-
         {"type": "object", "required": ["answer"],
-        "properties": {"answer": {"type": "integer", "minimum": 10, "maximum": 5}},
+        "properties": {"answer": {"type": "integer", "const": 9007199254740993}},
         "additionalProperties": false}
       calls: >-
-        [{"call_name": "bounds-invalid", "adapter": "pi", "model": "openai/gpt-5.4-mini", "key_set_name": "OPENAI_API_KEY", "result_selector": "bounds_invalid"}]
+        [{"call_name": "bounds-invalid", "adapter": "claude", "model": "claude-sonnet-5-5", "key_set_name": "CLAUDE_CODE_OAUTH_TOKEN", "result_selector": "bounds_invalid"}]
 
   missingkey:
     workflow: williaumwu:::config0_yamls_repos::ai_submit_check
@@ -95,7 +100,7 @@ workflows:
       subnet_id: subnet-0df609094a0975441   # public subnet of ai-workflows-vpc-nat
       public_subnet: true
       repository_url: https://github.com/williaumwu/config0-ai-workflows-acceptance
-      branch: acceptance
+      branch: acceptance-sonnet-low
       repository_credential_set_name: ACCEPTANCE_REPO_TOKEN
       max_turns: 6
       max_budget_usd: 0.5
@@ -108,7 +113,7 @@ workflows:
         "properties": {"function_name": {"type": "string"}, "greeting": {"type": "string"}},
         "additionalProperties": false}
       calls: >-
-        [{"call_name": "bounds-missingkey", "adapter": "pi", "model": "openai/gpt-5.4-mini", "key_set_name": "ANTHROPIC_API_KEY", "result_selector": "bounds_missingkey"}]
+        [{"call_name": "bounds-missingkey", "adapter": "claude", "model": "claude-sonnet-5-5", "key_set_name": "ANTHROPIC_API_KEY", "result_selector": "bounds_missingkey"}]
 
   restart:
     workflow: williaumwu:::config0_yamls_repos::ai_submit_check
@@ -118,7 +123,7 @@ workflows:
       subnet_id: subnet-0df609094a0975441   # public subnet of ai-workflows-vpc-nat
       public_subnet: true
       repository_url: https://github.com/williaumwu/config0-ai-workflows-acceptance
-      branch: acceptance
+      branch: acceptance-sonnet-low
       repository_credential_set_name: ACCEPTANCE_REPO_TOKEN
       max_turns: 6
       max_budget_usd: 0.5
@@ -131,7 +136,7 @@ workflows:
         "properties": {"function_name": {"type": "string"}, "greeting": {"type": "string"}},
         "additionalProperties": false}
       calls: >-
-        [{"call_name": "bounds-restart", "adapter": "pi", "model": "openai/gpt-5.4-mini", "key_set_name": "OPENAI_API_KEY", "result_selector": "bounds_restart", "task": "First use your bash tool to run exactly `sleep 240` and wait for it to finish. Then read src/greeting.py, do not change any file, and report the name of the function it defines and the exact string that function returns for the name \"Config0\"."}]
+        [{"call_name": "bounds-restart", "adapter": "claude", "model": "claude-sonnet-5-5", "key_set_name": "CLAUDE_CODE_OAUTH_TOKEN", "result_selector": "bounds_restart", "task": "First use your Bash tool once, in the foreground and with a timeout of 420000, to run exactly `python3 -c 'import time; time.sleep(240)'` and wait for it to finish. Do not run it in the background. Then read src/greeting.py, do not change any file, and report the name of the function it defines and the exact string that function returns for the name \"Config0\"."}]
 
   silence:
     workflow: williaumwu:::config0_yamls_repos::ai_submit_check
@@ -141,7 +146,7 @@ workflows:
       subnet_id: subnet-0df609094a0975441   # public subnet of ai-workflows-vpc-nat
       public_subnet: true
       repository_url: https://github.com/williaumwu/config0-ai-workflows-acceptance
-      branch: acceptance
+      branch: acceptance-sonnet-low
       repository_credential_set_name: ACCEPTANCE_REPO_TOKEN
       max_turns: 6
       max_budget_usd: 0.5
@@ -154,7 +159,7 @@ workflows:
         "properties": {"function_name": {"type": "string"}, "greeting": {"type": "string"}},
         "additionalProperties": false}
       calls: >-
-        [{"call_name": "bounds-silence", "adapter": "pi", "model": "openai/gpt-5.4-mini", "key_set_name": "OPENAI_API_KEY", "result_selector": "bounds_silence", "task": "First use your bash tool to run exactly `sleep 1000` and wait for it to finish. Then read src/greeting.py, do not change any file, and report the name of the function it defines and the exact string that function returns for the name \"Config0\"."}]
+        [{"call_name": "bounds-silence", "adapter": "claude", "model": "claude-sonnet-5-5", "key_set_name": "CLAUDE_CODE_OAUTH_TOKEN", "result_selector": "bounds_silence", "task": "First use your Bash tool once, in the foreground and with a timeout of 420000, to run exactly `python3 -c 'import time; time.sleep(300)'` and wait for it to finish. Do not run it in the background. Then read src/greeting.py, do not change any file, and report the name of the function it defines and the exact string that function returns for the name \"Config0\"."}]
 
   outage:
     workflow: williaumwu:::config0_yamls_repos::ai_submit_check
@@ -164,7 +169,7 @@ workflows:
       subnet_id: subnet-0df609094a0975441   # public subnet of ai-workflows-vpc-nat
       public_subnet: true
       repository_url: https://github.com/williaumwu/config0-ai-workflows-acceptance
-      branch: acceptance
+      branch: acceptance-sonnet-low
       repository_credential_set_name: ACCEPTANCE_REPO_TOKEN
       max_turns: 6
       max_budget_usd: 0.5
@@ -177,4 +182,4 @@ workflows:
         "properties": {"function_name": {"type": "string"}, "greeting": {"type": "string"}},
         "additionalProperties": false}
       calls: >-
-        [{"call_name": "bounds-outage", "adapter": "pi", "model": "openai/gpt-5.4-mini", "key_set_name": "OPENAI_API_KEY", "result_selector": "bounds_outage", "task": "First use your bash tool to run exactly `sleep 300` and wait for it to finish. Then read src/greeting.py, do not change any file, and report the name of the function it defines and the exact string that function returns for the name \"Config0\"."}]
+        [{"call_name": "bounds-outage", "adapter": "claude", "model": "claude-sonnet-5-5", "key_set_name": "CLAUDE_CODE_OAUTH_TOKEN", "result_selector": "bounds_outage", "task": "First use your Bash tool once, in the foreground and with a timeout of 420000, to run exactly `python3 -c 'import time; time.sleep(300)'` and wait for it to finish. Do not run it in the background. Then read src/greeting.py, do not change any file, and report the name of the function it defines and the exact string that function returns for the name \"Config0\"."}]
